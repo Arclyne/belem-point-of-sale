@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.VBox?>
+<?import mx.uv.fei.belempointofsale.presentation.control.ActionButton?>
+<?import mx.uv.fei.belempointofsale.presentation.control.DialogFrame?>
+
+<DialogFrame fx:id="dialogFrame" maxWidth="600" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+             fx:controller="mx.uv.fei.belempointofsale.presentation.dialog.ConfirmDialogController">
+    <Label fx:id="messageLabel" styleClass="dialog-message" wrapText="true" minHeight="-Infinity"/>
+    <VBox fx:id="detailsVBox" styleClass="dialog-details"/>
+    <footer>
+        <ActionButton fx:id="cancelActionButton" onAction="#onCancelAction"/>
+        <ActionButton fx:id="confirmActionButton" onAction="#onConfirmAction"/>
+    </footer>
+</DialogFrame>

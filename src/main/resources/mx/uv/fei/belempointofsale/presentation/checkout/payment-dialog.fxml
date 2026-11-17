@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import mx.uv.fei.belempointofsale.presentation.control.ActionButton?>
+<?import mx.uv.fei.belempointofsale.presentation.control.DialogFrame?>
+<?import mx.uv.fei.belempointofsale.presentation.control.FormField?>
+<?import mx.uv.fei.belempointofsale.presentation.control.OptionList?>
+<?import mx.uv.fei.belempointofsale.presentation.control.ValueRow?>
+
+<DialogFrame fx:id="dialogFrame" maxWidth="620" prefWidth="620" xmlns="http://javafx.com/javafx"
+             xmlns:fx="http://javafx.com/fxml"
+             fx:controller="mx.uv.fei.belempointofsale.presentation.checkout.PaymentDialogController">
+    <VBox fx:id="cashStepVBox" styleClass="dialog-step">
+        <ValueRow fx:id="totalValueRow" label="Total" styleClass="value-row-huge, quiet-label"/>
+        <FormField fx:id="paidFormField" caption="¿Con cuánto paga?" prefix="\$" prompt="0.00" styleClass="amount"/>
+        <HBox fx:id="quickHBox" styleClass="quick-row"/>
+        <VBox fx:id="resultVBox" styleClass="dialog-step"/>
+    </VBox>
+    <VBox fx:id="creditStepVBox" styleClass="dialog-step">
+        <HBox fx:id="summaryHBox" styleClass="payment-summary"/>
+        <FormField fx:id="customerFormField" caption="¿Quién queda a deber?" prompt="Nombre del cliente"
+                   styleClass="search"/>
+        <OptionList fx:id="customerOptionList" styleClass="bordered"/>
+        <VBox fx:id="chosenCustomerVBox" styleClass="box-line"/>
+    </VBox>
+    <footer>
+        <ActionButton label="Volver" shortcut="Esc" onAction="#onBackAction"/>
+        <ActionButton fx:id="confirmActionButton" label="Cobrar" shortcut="Enter" styleClass="primary, wide"
+                      onAction="#onConfirmAction"/>
+    </footer>
+</DialogFrame>

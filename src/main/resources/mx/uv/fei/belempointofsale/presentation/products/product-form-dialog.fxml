@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+<?import mx.uv.fei.belempointofsale.presentation.control.ActionButton?>
+<?import mx.uv.fei.belempointofsale.presentation.control.BannerView?>
+<?import mx.uv.fei.belempointofsale.presentation.control.ChoiceBar?>
+<?import mx.uv.fei.belempointofsale.presentation.control.DialogFrame?>
+<?import mx.uv.fei.belempointofsale.presentation.control.FormField?>
+<?import mx.uv.fei.belempointofsale.presentation.control.PhotoView?>
+
+<DialogFrame fx:id="dialogFrame" maxWidth="940" prefWidth="940" xmlns="http://javafx.com/javafx"
+             xmlns:fx="http://javafx.com/fxml"
+             fx:controller="mx.uv.fei.belempointofsale.presentation.products.ProductFormDialogController">
+    <HBox styleClass="product-form">
+        <VBox styleClass="product-form-photo">
+            <PhotoView fx:id="photoView" size="180"/>
+            <ActionButton fx:id="choosePhotoActionButton" label="Elegir foto" icon="IMAGE" maxWidth="Infinity"
+                          onAction="#onChoosePhotoAction"/>
+            <ActionButton fx:id="removePhotoActionButton" label="Quitar foto" styleClass="ghost, small"
+                          onAction="#onRemovePhotoAction"/>
+            <Label fx:id="photoHintLabel" styleClass="form-message, centered-text" wrapText="true"
+                   text="Opcional. Ayuda a reconocerlo al cobrar."/>
+            <VBox styleClass="form-field" maxWidth="Infinity">
+                <Label styleClass="form-caption" text="Se vende por"/>
+                <ChoiceBar fx:id="unitChoiceBar" styleClass="filling" accessibleText="Se vende por"/>
+            </VBox>
+        </VBox>
+        <GridPane styleClass="product-form-grid" HBox.hgrow="ALWAYS">
+            <columnConstraints>
+                <ColumnConstraints percentWidth="50"/>
+                <ColumnConstraints percentWidth="50"/>
+            </columnConstraints>
+            <FormField fx:id="nameFormField" caption="Nombre" prompt="Por ejemplo: Coca-Cola 600 ml"
+                       GridPane.columnSpan="2"/>
+            <FormField fx:id="barcodeFormField" caption="Código de barras" optional="true"
+                       prompt="Escanea el producto o escribe el número" GridPane.rowIndex="1"
+                       GridPane.columnSpan="2"/>
+            <FormField fx:id="categoryFormField" caption="Categoría" optional="true" prompt="Bebidas, Lácteos…"
+                       GridPane.rowIndex="2"/>
+            <FormField fx:id="supplierFormField" caption="Proveedor" optional="true" prompt="Marinela, Bimbo…"
+                       GridPane.rowIndex="2" GridPane.columnIndex="1"/>
+            <FormField fx:id="priceFormField" caption="Precio de venta" prefix="\$" prompt="0.00"
+                       styleClass="money" GridPane.rowIndex="3"/>
+            <FormField fx:id="costFormField" caption="Costo (lo que te cuesta)" optional="true" prefix="\$"
+                       prompt="0.00" styleClass="money" GridPane.rowIndex="3" GridPane.columnIndex="1"/>
+            <FormField fx:id="stockFormField" caption="Existencias iniciales" optional="true" prompt="0"
+                       GridPane.rowIndex="4"/>
+            <FormField fx:id="minimumFormField" caption="Mínimo (avisa al llegar aquí)" optional="true" prompt="0"
+                       GridPane.rowIndex="4" GridPane.columnIndex="1"/>
+        </GridPane>
+    </HBox>
+    <BannerView fx:id="noticeBannerView"/>
+    <footer>
+        <ActionButton fx:id="deactivateActionButton" label="Desactivar producto" styleClass="danger"
+                      onAction="#onDeactivateAction"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <ActionButton label="Cancelar" shortcut="Esc" onAction="#onCancelAction"/>
+        <ActionButton label="Guardar" shortcut="F12" styleClass="primary, wide" onAction="#onSaveAction"/>
+    </footer>
+</DialogFrame>

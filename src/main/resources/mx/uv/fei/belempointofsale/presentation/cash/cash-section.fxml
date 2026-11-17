@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import mx.uv.fei.belempointofsale.presentation.control.ActionButton?>
+<?import mx.uv.fei.belempointofsale.presentation.control.BannerView?>
+<?import mx.uv.fei.belempointofsale.presentation.icon.IconView?>
+
+<StackPane styleClass="section-body" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+           fx:controller="mx.uv.fei.belempointofsale.presentation.cash.CashSectionController">
+    <VBox fx:id="firstCountVBox" styleClass="first-count">
+        <IconView icon="CASH" size="48" styleClass="accent-dark-icon"/>
+        <Label styleClass="t28, bold, centered-text" wrapText="true" text="¿Cuánto dinero hay en la caja?"/>
+        <Label styleClass="t18, medium, ink2, centered-text" wrapText="true" maxWidth="520"
+               text="Cuenta lo que hay ahora y escríbelo. Desde ahí la app lleva la cuenta: suma lo que entra y resta lo que sale."/>
+        <ActionButton label="Contar la caja" shortcut="Enter" icon="CASH" iconSize="24"
+                      styleClass="primary, tall" onAction="#onCountAction"/>
+        <Label styleClass="t15, medium, ink2" text="Mientras tanto se puede vender normal."/>
+    </VBox>
+    <HBox fx:id="countedHBox">
+        <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="section-scroll" HBox.hgrow="ALWAYS">
+            <VBox styleClass="section-main, spaced">
+                <HBox styleClass="cash-head">
+                    <VBox HBox.hgrow="ALWAYS">
+                        <Label styleClass="t24, bold" text="Caja"/>
+                        <Label styleClass="t16, medium, ink2" wrapText="true"
+                               text="No hace falta abrir ni cerrar. Cuenta cuando quieras revisar."/>
+                    </VBox>
+                    <ActionButton label="Sacar dinero" shortcut="F6" icon="ARROW_LEFT" iconSize="22"
+                                  styleClass="tall, collapsible" onAction="#onWithdrawAction"/>
+                    <ActionButton label="Contar la caja" shortcut="Enter" icon="CASH" iconSize="22"
+                                  styleClass="primary, tall, collapsible" onAction="#onCountAction"/>
+                </HBox>
+                <BannerView fx:id="noteBannerView"/>
+                <VBox styleClass="cash-card">
+                    <Label styleClass="t15, bold, ink2, cash-card-title" text="Lo que debe haber en la caja"/>
+                    <VBox fx:id="summaryLinesVBox"/>
+                    <HBox styleClass="cash-total">
+                        <Label styleClass="t20, bold" text="Debe haber"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Label fx:id="expectedLabel" styleClass="t40, mono, bold"/>
+                    </HBox>
+                </VBox>
+            </VBox>
+        </ScrollPane>
+        <VBox styleClass="side-panel, keeps-in-strip">
+            <Label styleClass="t17, bold" wrapText="true" text="Movimientos desde el último conteo"/>
+            <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="movement-scroll" VBox.vgrow="ALWAYS">
+                <VBox fx:id="movementsVBox"/>
+            </ScrollPane>
+            <Label styleClass="t15, bold, ink2" text="Conteos anteriores"/>
+            <VBox fx:id="countsVBox"/>
+        </VBox>
+    </HBox>
+</StackPane>

@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+<?import mx.uv.fei.belempointofsale.presentation.control.ActionButton?>
+<?import mx.uv.fei.belempointofsale.presentation.control.BannerView?>
+<?import mx.uv.fei.belempointofsale.presentation.control.DialogFrame?>
+
+<DialogFrame fx:id="dialogFrame" icon="CART" maxWidth="720" prefWidth="720" xmlns="http://javafx.com/javafx"
+             xmlns:fx="http://javafx.com/fxml"
+             fx:controller="mx.uv.fei.belempointofsale.presentation.reports.ReturnDialogController">
+    <VBox styleClass="table-card">
+        <HBox styleClass="list-header">
+            <Label styleClass="header-photo-small"/>
+            <Label text="Producto" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+            <Label styleClass="return-sold" text="Se llevó"/>
+            <Label styleClass="return-quantity" text="Devuelve"/>
+            <Label styleClass="return-amount" text="Importe"/>
+        </HBox>
+        <ScrollPane fitToWidth="true" hbarPolicy="NEVER" maxHeight="260" styleClass="table-scroll">
+            <VBox fx:id="lineRowsVBox"/>
+        </ScrollPane>
+    </VBox>
+    <BannerView fx:id="errorBannerView"/>
+    <VBox fx:id="totalsVBox" styleClass="box-neutral, totals"/>
+    <footer>
+        <ActionButton label="Todo" shortcut="F1" onAction="#onReturnAllAction"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <ActionButton label="Volver" shortcut="Esc" onAction="#onBackAction"/>
+        <ActionButton fx:id="returnActionButton" label="Devolver" shortcut="Enter" styleClass="primary, wide"
+                      onAction="#onReturnAction"/>
+    </footer>
+</DialogFrame>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import mx.uv.fei.belempointofsale.presentation.control.ActionButton?>
+<?import mx.uv.fei.belempointofsale.presentation.control.DialogFrame?>
+<?import mx.uv.fei.belempointofsale.presentation.control.FormField?>
+<?import mx.uv.fei.belempointofsale.presentation.control.PhotoView?>
+<?import mx.uv.fei.belempointofsale.presentation.control.ValueRow?>
+
+<DialogFrame title="Ajustar existencias" icon="SCALE" maxWidth="600" prefWidth="600"
+             xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+             fx:controller="mx.uv.fei.belempointofsale.presentation.products.StockCountDialogController">
+    <HBox styleClass="detail-head">
+        <PhotoView fx:id="photoView" size="56"/>
+        <VBox HBox.hgrow="ALWAYS">
+            <Label fx:id="nameLabel" styleClass="t21, bold" wrapText="true"/>
+            <Label fx:id="currentStockLabel" styleClass="t16, medium, ink2"/>
+        </VBox>
+    </HBox>
+    <FormField fx:id="countFormField" caption="¿Cuántas hay en realidad?" prompt="0" styleClass="large-number"
+               hint="Cuenta lo que hay en el estante: sirve si se rompió, caducó o no cuadraba."/>
+    <VBox styleClass="box-neutral">
+        <ValueRow fx:id="changeValueRow" label="Existencias" styleClass="value-row-large"/>
+    </VBox>
+    <footer>
+        <ActionButton label="Cancelar" shortcut="Esc" onAction="#onCancelAction"/>
+        <ActionButton label="Guardar" shortcut="Enter" styleClass="primary, wide" onAction="#onSaveAction"/>
+    </footer>
+</DialogFrame>

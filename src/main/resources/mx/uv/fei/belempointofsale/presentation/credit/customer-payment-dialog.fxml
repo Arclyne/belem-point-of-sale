@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import mx.uv.fei.belempointofsale.presentation.control.ActionButton?>
+<?import mx.uv.fei.belempointofsale.presentation.control.DialogFrame?>
+<?import mx.uv.fei.belempointofsale.presentation.control.FormField?>
+<?import mx.uv.fei.belempointofsale.presentation.control.ValueRow?>
+
+<DialogFrame fx:id="dialogFrame" icon="CASH" maxWidth="600" prefWidth="600" xmlns="http://javafx.com/javafx"
+             xmlns:fx="http://javafx.com/fxml"
+             fx:controller="mx.uv.fei.belempointofsale.presentation.credit.CustomerPaymentDialogController">
+    <ValueRow fx:id="debtValueRow" label="Debe" styleClass="value-row-huge, quiet-label"/>
+    <FormField fx:id="amountFormField" caption="¿Cuánto abona?" prefix="\$" prompt="0.00" styleClass="amount"/>
+    <HBox fx:id="quickHBox" styleClass="quick-row"/>
+    <VBox styleClass="box-neutral">
+        <ValueRow fx:id="remainderValueRow" label="Queda a deber" styleClass="value-row-large"/>
+        <Label fx:id="settledLabel" styleClass="t16, bold, accent-dark" text="Liquida toda su cuenta"/>
+    </VBox>
+    <footer>
+        <ActionButton label="Cancelar" shortcut="Esc" onAction="#onCancelAction"/>
+        <ActionButton fx:id="payActionButton" label="Abonar" shortcut="Enter" styleClass="primary, wide"
+                      onAction="#onPayAction"/>
+    </footer>
+</DialogFrame>

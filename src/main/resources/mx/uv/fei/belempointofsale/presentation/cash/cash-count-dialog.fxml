@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import mx.uv.fei.belempointofsale.presentation.control.ActionButton?>
+<?import mx.uv.fei.belempointofsale.presentation.control.BannerView?>
+<?import mx.uv.fei.belempointofsale.presentation.control.DialogFrame?>
+<?import mx.uv.fei.belempointofsale.presentation.control.FormField?>
+<?import mx.uv.fei.belempointofsale.presentation.control.ValueRow?>
+
+<DialogFrame fx:id="dialogFrame" icon="CASH" maxWidth="620" prefWidth="620" xmlns="http://javafx.com/javafx"
+             xmlns:fx="http://javafx.com/fxml"
+             fx:controller="mx.uv.fei.belempointofsale.presentation.cash.CashCountDialogController">
+    <Label fx:id="firstCountLabel" styleClass="dialog-message" wrapText="true" minHeight="-Infinity"
+           text="Cuenta billetes y monedas y escribe el total. Es el punto de partida de la app."/>
+    <ValueRow fx:id="expectedValueRow" label="Debería haber" styleClass="value-row-huge, quiet-label"/>
+    <FormField fx:id="countedFormField" caption="¿Cuánto contaste?" prefix="\$" prompt="0.00" styleClass="amount"/>
+    <BannerView fx:id="differenceBannerView"/>
+    <footer>
+        <ActionButton label="Cancelar" shortcut="Esc" onAction="#onCancelAction"/>
+        <ActionButton label="Guardar" shortcut="Enter" styleClass="primary, wide" onAction="#onSaveAction"/>
+    </footer>
+</DialogFrame>

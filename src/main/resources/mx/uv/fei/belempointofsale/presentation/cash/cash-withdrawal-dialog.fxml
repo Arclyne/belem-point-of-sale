@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.VBox?>
+<?import mx.uv.fei.belempointofsale.presentation.control.ActionButton?>
+<?import mx.uv.fei.belempointofsale.presentation.control.DialogFrame?>
+<?import mx.uv.fei.belempointofsale.presentation.control.FormField?>
+<?import mx.uv.fei.belempointofsale.presentation.control.ValueRow?>
+
+<DialogFrame title="Sacar dinero de la caja" icon="ARROW_LEFT" maxWidth="620" prefWidth="620"
+             xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+             fx:controller="mx.uv.fei.belempointofsale.presentation.cash.CashWithdrawalDialogController">
+    <FormField fx:id="amountFormField" caption="¿Cuánto sacas?" prefix="\$" prompt="0.00"
+               styleClass="amount, warning-hint"/>
+    <FormField fx:id="noteFormField" caption="¿Para qué?" optional="true" prompt="Compras, pagar al de Marinela…"/>
+    <VBox fx:id="remainderVBox" styleClass="box-neutral">
+        <ValueRow fx:id="remainderValueRow" label="Quedaría en la caja" styleClass="value-row-large"/>
+    </VBox>
+    <footer>
+        <ActionButton label="Cancelar" shortcut="Esc" onAction="#onCancelAction"/>
+        <ActionButton label="Sacar" shortcut="Enter" styleClass="primary, wide" onAction="#onWithdrawAction"/>
+    </footer>
+</DialogFrame>

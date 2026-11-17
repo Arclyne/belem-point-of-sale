@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import mx.uv.fei.belempointofsale.presentation.control.ActionButton?>
+<?import mx.uv.fei.belempointofsale.presentation.control.DialogFrame?>
+
+<DialogFrame fx:id="dialogFrame" maxWidth="580" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+             fx:controller="mx.uv.fei.belempointofsale.presentation.dialog.MessageDialogController">
+    <footer>
+        <ActionButton label="Listo" shortcut="Enter" styleClass="primary, wide" onAction="#onCloseAction"/>
+    </footer>
+</DialogFrame>

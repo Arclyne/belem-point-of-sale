@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+<?import mx.uv.fei.belempointofsale.presentation.control.ActionButton?>
+<?import mx.uv.fei.belempointofsale.presentation.control.DialogFrame?>
+
+<DialogFrame fx:id="dialogFrame" icon="CART" maxWidth="640" prefWidth="640" xmlns="http://javafx.com/javafx"
+             xmlns:fx="http://javafx.com/fxml"
+             fx:controller="mx.uv.fei.belempointofsale.presentation.reports.SaleDetailDialogController">
+    <Label fx:id="dateLabel" styleClass="t17, semibold, ink2"/>
+    <VBox styleClass="table-card">
+        <HBox styleClass="list-header">
+            <Label styleClass="detail-quantity" text="Cant."/>
+            <Label styleClass="header-photo-small"/>
+            <Label text="Producto" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+            <Label styleClass="detail-amount" text="Importe"/>
+        </HBox>
+        <ScrollPane fitToWidth="true" hbarPolicy="NEVER" maxHeight="300" styleClass="table-scroll">
+            <VBox fx:id="lineRowsVBox"/>
+        </ScrollPane>
+    </VBox>
+    <VBox fx:id="totalsVBox" styleClass="box-neutral, totals"/>
+    <footer>
+        <HBox fx:id="navigationHBox" styleClass="sale-navigation">
+            <ActionButton fx:id="olderActionButton" label="Anterior" shortcut="←" onAction="#onOlderAction"/>
+            <Label fx:id="positionLabel" styleClass="t15, semibold, ink2"/>
+            <ActionButton fx:id="newerActionButton" label="Siguiente" shortcut="→" onAction="#onNewerAction"/>
+        </HBox>
+        <ActionButton fx:id="returnActionButton" label="Devolver artículos" shortcut="F7" icon="ARROW_LEFT"
+                      onAction="#onReturnAction"/>
+        <Label fx:id="nothingToReturnLabel" styleClass="t15, semibold, ink2" text="Ya se devolvió todo"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <ActionButton label="Listo" shortcut="Enter" styleClass="primary, wide" onAction="#onCloseAction"/>
+    </footer>
+</DialogFrame>

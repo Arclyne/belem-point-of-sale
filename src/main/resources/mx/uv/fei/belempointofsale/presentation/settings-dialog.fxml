@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import mx.uv.fei.belempointofsale.presentation.control.ActionButton?>
+<?import mx.uv.fei.belempointofsale.presentation.control.DialogFrame?>
+<?import mx.uv.fei.belempointofsale.presentation.icon.IconView?>
+
+<DialogFrame fx:id="settingsDialogFrame" title="Configuración" icon="GEAR" maxWidth="560" prefWidth="560" xmlns="http://javafx.com/javafx"
+             xmlns:fx="http://javafx.com/fxml"
+             fx:controller="mx.uv.fei.belempointofsale.presentation.SettingsDialogController">
+    <VBox styleClass="settings-group">
+        <Label styleClass="dialog-subtitle" text="Accesibilidad · tamaño de letra y botones"/>
+        <VBox styleClass="size-options">
+            <HBox fx:id="normalOptionHBox" styleClass="size-option" onMouseClicked="#onSizeOptionClicked">
+                <Label styleClass="keycap" text="1"/>
+                <VBox HBox.hgrow="ALWAYS">
+                    <Label styleClass="size-option-title" text="Normal"/>
+                    <Label styleClass="size-option-description" wrapText="true" minHeight="-Infinity"
+                           text="Como está diseñada la pantalla."/>
+                </VBox>
+                <IconView styleClass="size-option-check" icon="CHECK" size="24"/>
+            </HBox>
+            <HBox fx:id="largeOptionHBox" styleClass="size-option" onMouseClicked="#onSizeOptionClicked">
+                <Label styleClass="keycap" text="2"/>
+                <VBox HBox.hgrow="ALWAYS">
+                    <Label styleClass="size-option-title" text="Grande"/>
+                    <Label styleClass="size-option-description" wrapText="true" minHeight="-Infinity"
+                           text="Letra y botones más grandes; caben 5 artículos."/>
+                </VBox>
+                <IconView styleClass="size-option-check" icon="CHECK" size="24"/>
+            </HBox>
+            <HBox fx:id="extraLargeOptionHBox" styleClass="size-option" onMouseClicked="#onSizeOptionClicked">
+                <Label styleClass="keycap" text="3"/>
+                <VBox HBox.hgrow="ALWAYS">
+                    <Label styleClass="size-option-title" text="Muy grande"/>
+                    <Label styleClass="size-option-description" wrapText="true" minHeight="-Infinity"
+                           text="Lo más grande. En esta pantalla caben solo 2 o 3 artículos."/>
+                </VBox>
+                <IconView styleClass="size-option-check" icon="CHECK" size="24"/>
+            </HBox>
+        </VBox>
+    </VBox>
+    <VBox styleClass="settings-group">
+        <Label styleClass="dialog-subtitle" text="Tema · colores de la pantalla"/>
+        <HBox styleClass="theme-options">
+            <HBox fx:id="lightOptionHBox" styleClass="size-option, theme-option" HBox.hgrow="ALWAYS" prefWidth="200"
+                  onMouseClicked="#onThemeOptionClicked">
+                <Label styleClass="keycap" text="4"/>
+                <IconView styleClass="theme-option-icon" icon="SUN" size="24"/>
+                <Label styleClass="size-option-title" text="Claro" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                <IconView styleClass="size-option-check" icon="CHECK" size="24"/>
+            </HBox>
+            <HBox fx:id="darkOptionHBox" styleClass="size-option, theme-option" HBox.hgrow="ALWAYS" prefWidth="200"
+                  onMouseClicked="#onThemeOptionClicked">
+                <Label styleClass="keycap" text="5"/>
+                <IconView styleClass="theme-option-icon" icon="MOON" size="24"/>
+                <Label styleClass="size-option-title" text="Oscuro" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+                <IconView styleClass="size-option-check" icon="CHECK" size="24"/>
+            </HBox>
+        </HBox>
+    </VBox>
+    <Label fx:id="noteLabel" styleClass="dialog-note" wrapText="true" minHeight="-Infinity"/>
+    <footer>
+        <ActionButton label="Listo" shortcut="Esc" styleClass="primary" onAction="#onCloseAction"/>
+    </footer>
+</DialogFrame>

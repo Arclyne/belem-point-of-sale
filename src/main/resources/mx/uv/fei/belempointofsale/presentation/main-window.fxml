@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import mx.uv.fei.belempointofsale.presentation.ScaledPane?>
+<?import mx.uv.fei.belempointofsale.presentation.control.BannerView?>
+<?import mx.uv.fei.belempointofsale.presentation.icon.IconView?>
+
+<ScaledPane fx:id="rootScaledPane" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="mx.uv.fei.belempointofsale.presentation.MainWindowController">
+    <StackPane fx:id="layersStackPane" styleClass="window">
+        <BorderPane>
+            <top>
+                <HBox styleClass="top-bar">
+                    <HBox fx:id="sectionTabsHBox" styleClass="section-tabs"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <HBox fx:id="cashIndicatorHBox" styleClass="cash-indicator">
+                        <IconView icon="CLOCK" size="18"/>
+                        <Label fx:id="cashIndicatorLabel" styleClass="cash-indicator-label"/>
+                    </HBox>
+                    <Button styleClass="settings-button" accessibleText="Configuración"
+                            onAction="#onSettingsAction">
+                        <graphic>
+                            <HBox styleClass="settings-button-content">
+                                <IconView icon="GEAR" size="22"/>
+                                <Label fx:id="settingsLabel" styleClass="settings-button-label"
+                                       text="Configuración"/>
+                            </HBox>
+                        </graphic>
+                    </Button>
+                </HBox>
+            </top>
+            <center>
+                <StackPane fx:id="sectionContentStackPane" styleClass="section-content"/>
+            </center>
+        </BorderPane>
+        <StackPane fx:id="dialogLayerStackPane" visible="false"/>
+        <BannerView fx:id="noticeBannerView" styleClass="window-notice" maxWidth="640" maxHeight="-Infinity"
+                    StackPane.alignment="TOP_CENTER">
+            <StackPane.margin>
+                <Insets top="8"/>
+            </StackPane.margin>
+        </BannerView>
+    </StackPane>
+</ScaledPane>

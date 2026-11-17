@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import mx.uv.fei.belempointofsale.presentation.control.ChoiceBar?>
+
+<VBox styleClass="section-main, spaced" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="mx.uv.fei.belempointofsale.presentation.reports.ReportsSectionController">
+    <ChoiceBar fx:id="tabChoiceBar" styleClass="report-tabs"/>
+    <HBox fx:id="periodHBox" styleClass="toolbar, flush">
+        <ChoiceBar fx:id="periodChoiceBar"/>
+        <Label styleClass="keycap, toolbar-hint" text="←"/>
+        <Label styleClass="keycap, toolbar-hint" text="→"/>
+        <Label styleClass="t15, medium, ink2, toolbar-hint" text="cambia"/>
+    </HBox>
+    <Label fx:id="currentStateLabel" styleClass="t16, medium, ink2" wrapText="true"
+           text="Este reporte muestra cómo está todo ahora; no depende de las fechas."/>
+    <VBox fx:id="contentVBox" styleClass="report-content" VBox.vgrow="ALWAYS"/>
+</VBox>

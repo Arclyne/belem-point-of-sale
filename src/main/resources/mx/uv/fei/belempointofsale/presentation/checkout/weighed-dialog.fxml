@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import mx.uv.fei.belempointofsale.presentation.control.ActionButton?>
+<?import mx.uv.fei.belempointofsale.presentation.control.ChoiceBar?>
+<?import mx.uv.fei.belempointofsale.presentation.control.DialogFrame?>
+<?import mx.uv.fei.belempointofsale.presentation.control.FormField?>
+<?import mx.uv.fei.belempointofsale.presentation.control.ValueRow?>
+
+<DialogFrame title="Producto por kilo" icon="SCALE" maxWidth="580" prefWidth="580" xmlns="http://javafx.com/javafx"
+             xmlns:fx="http://javafx.com/fxml"
+             fx:controller="mx.uv.fei.belempointofsale.presentation.checkout.WeighedDialogController">
+    <VBox>
+        <Label fx:id="nameLabel" styleClass="t22, bold" wrapText="true"/>
+        <Label fx:id="priceLabel" styleClass="t17, medium, ink2"/>
+    </VBox>
+    <HBox styleClass="toolbar">
+        <ChoiceBar fx:id="modeChoiceBar"/>
+        <Label styleClass="keycap, toolbar-hint" text="Tab"/>
+        <Label styleClass="t15, medium, ink2" text="cambia"/>
+    </HBox>
+    <FormField fx:id="amountFormField" styleClass="amount"/>
+    <HBox fx:id="quickHBox" styleClass="quick-row"/>
+    <VBox styleClass="box-neutral">
+        <ValueRow fx:id="resultValueRow" styleClass="value-row-large"/>
+    </VBox>
+    <footer>
+        <ActionButton label="Volver" shortcut="Esc" onAction="#onCancelAction"/>
+        <ActionButton fx:id="confirmActionButton" label="Agregar" shortcut="Enter" styleClass="primary, wide"
+                      onAction="#onConfirmAction"/>
+    </footer>
+</DialogFrame>

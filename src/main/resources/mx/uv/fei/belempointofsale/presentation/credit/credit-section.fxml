@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import mx.uv.fei.belempointofsale.presentation.control.ActionButton?>
+<?import mx.uv.fei.belempointofsale.presentation.control.BannerView?>
+<?import mx.uv.fei.belempointofsale.presentation.control.ChoiceBar?>
+<?import mx.uv.fei.belempointofsale.presentation.icon.IconView?>
+
+<HBox styleClass="section-body" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="mx.uv.fei.belempointofsale.presentation.credit.CreditSectionController">
+    <VBox styleClass="section-main" HBox.hgrow="ALWAYS">
+        <HBox styleClass="search-field">
+            <IconView icon="SEARCH" size="26"/>
+            <TextField fx:id="searchTextField" promptText="Busca al cliente por su nombre"
+                       accessibleText="Buscar cliente" HBox.hgrow="ALWAYS"/>
+        </HBox>
+        <HBox styleClass="toolbar">
+            <ChoiceBar fx:id="filterChoiceBar"/>
+            <Label styleClass="keycap, toolbar-hint" text="Tab"/>
+            <Label fx:id="totalDebtLabel" styleClass="t15, semibold, ink2, toolbar-total"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <ActionButton label="Cliente nuevo" shortcut="F6" icon="PLUS" styleClass="primary, collapsible"
+                          onAction="#onNewCustomerAction"/>
+        </HBox>
+        <BannerView fx:id="noteBannerView"/>
+        <VBox styleClass="list-card" VBox.vgrow="ALWAYS">
+            <HBox styleClass="list-header">
+                <Label styleClass="header-number" text="#"/>
+                <Label styleClass="header-photo"/>
+                <Label fx:id="listTitleLabel" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                <Label styleClass="row-debt" text="Debe"/>
+            </HBox>
+            <StackPane VBox.vgrow="ALWAYS">
+                <ListView fx:id="customersListView"/>
+                <VBox fx:id="emptyStateVBox" styleClass="empty-state">
+                    <IconView fx:id="emptyIconView" icon="CHECK" size="44" styleClass="muted-icon"/>
+                    <Label fx:id="emptyTitleLabel" styleClass="t20, bold" wrapText="true"/>
+                    <Label fx:id="emptyTextLabel" styleClass="t16, medium, ink2" wrapText="true"/>
+                </VBox>
+            </StackPane>
+        </VBox>
+        <HBox fx:id="stripHBox" styleClass="action-strip"/>
+    </VBox>
+    <VBox fx:id="detailPanelVBox" styleClass="side-panel"/>
+</HBox>

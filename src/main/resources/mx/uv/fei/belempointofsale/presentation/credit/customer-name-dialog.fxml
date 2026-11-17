@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import mx.uv.fei.belempointofsale.presentation.control.ActionButton?>
+<?import mx.uv.fei.belempointofsale.presentation.control.DialogFrame?>
+<?import mx.uv.fei.belempointofsale.presentation.control.FormField?>
+
+<DialogFrame fx:id="dialogFrame" icon="USER" maxWidth="560" prefWidth="560" xmlns="http://javafx.com/javafx"
+             xmlns:fx="http://javafx.com/fxml"
+             fx:controller="mx.uv.fei.belempointofsale.presentation.credit.CustomerNameDialogController">
+    <FormField fx:id="nameFormField" caption="Nombre" prompt="Como le dicen en la tienda: «Doña Mari»"
+               hint="Si hay dos con el mismo nombre, agrégale algo: «Juan de la esquina»." styleClass="large-text"/>
+    <Label fx:id="renameNoteLabel" styleClass="form-message" text="Su cuenta y sus movimientos no cambian."/>
+    <footer>
+        <ActionButton label="Cancelar" shortcut="Esc" onAction="#onCancelAction"/>
+        <ActionButton label="Guardar" shortcut="Enter" styleClass="primary, wide" onAction="#onSaveAction"/>
+    </footer>
+</DialogFrame>

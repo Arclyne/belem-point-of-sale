@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+<?import mx.uv.fei.belempointofsale.presentation.control.ActionButton?>
+<?import mx.uv.fei.belempointofsale.presentation.control.BannerView?>
+<?import mx.uv.fei.belempointofsale.presentation.control.DialogFrame?>
+<?import mx.uv.fei.belempointofsale.presentation.control.FormField?>
+<?import mx.uv.fei.belempointofsale.presentation.control.OptionList?>
+<?import mx.uv.fei.belempointofsale.presentation.icon.IconView?>
+
+<DialogFrame fx:id="dialogFrame" title="Recibir pedido" icon="BOX" maxWidth="640" prefWidth="640"
+             xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+             fx:controller="mx.uv.fei.belempointofsale.presentation.products.PurchaseDialogController">
+    <VBox fx:id="supplierStepVBox" styleClass="dialog-step">
+        <FormField fx:id="supplierFormField" caption="¿De qué proveedor es el pedido?"
+                   prompt="Escribe el nombre: Marinela, Bimbo…" styleClass="search"/>
+        <ScrollPane fitToWidth="true" hbarPolicy="NEVER" maxHeight="330" styleClass="option-scroll">
+            <OptionList fx:id="supplierOptionList"/>
+        </ScrollPane>
+    </VBox>
+    <VBox fx:id="linesStepVBox" styleClass="dialog-step">
+        <HBox styleClass="purchase-head">
+            <IconView icon="BOX" size="22"/>
+            <Label fx:id="supplierNameLabel" styleClass="t20, bold"/>
+            <Label fx:id="newSupplierChipLabel" styleClass="chip, chip-neutral" text="Proveedor nuevo"/>
+            <Label fx:id="changeSupplierLabel" styleClass="link" text="Cambiar"
+                   onMouseClicked="#onChangeSupplierClicked"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label styleClass="t15, medium, ink2" text="Deja vacío lo que no llegó"/>
+        </HBox>
+        <VBox styleClass="purchase-add">
+            <HBox styleClass="form-input, dashed">
+                <IconView fx:id="addIconView" icon="BARCODE" size="22"/>
+                <TextField fx:id="addTextField" promptText="¿Llegó algo más? Escanéalo o escribe su nombre"
+                           accessibleText="Agregar un producto que llegó" HBox.hgrow="ALWAYS"/>
+            </HBox>
+            <OptionList fx:id="matchOptionList" styleClass="dropdown-list"/>
+            <Label fx:id="noMatchLabel" styleClass="t16, semibold, dropdown-note" wrapText="true"/>
+        </VBox>
+        <VBox styleClass="table-card">
+            <HBox styleClass="list-header">
+                <Label styleClass="header-number" text="#"/>
+                <Label styleClass="header-photo-small"/>
+                <Label text="Producto" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                <Label styleClass="purchase-quantity" text="Llegó"/>
+                <Label styleClass="purchase-cost" text="Costo c/u"/>
+                <Label styleClass="purchase-amount" text="Importe"/>
+            </HBox>
+            <ScrollPane fx:id="linesScrollPane" fitToWidth="true" hbarPolicy="NEVER" maxHeight="300"
+                        styleClass="table-scroll">
+                <VBox fx:id="lineRowsVBox"/>
+            </ScrollPane>
+            <VBox fx:id="noLinesVBox" styleClass="empty-state, short">
+                <IconView icon="BARCODE" size="44" styleClass="muted-icon"/>
+                <Label styleClass="t19, bold" text="Escanea cada producto que llegó"/>
+                <Label styleClass="t15, medium, ink2" wrapText="true"
+                       text="Cada vez que escaneas una pieza se suma 1, o escribe la cantidad."/>
+            </VBox>
+        </VBox>
+        <BannerView fx:id="messageBannerView"/>
+    </VBox>
+    <footer>
+        <HBox fx:id="summaryHBox" styleClass="purchase-summary">
+            <VBox>
+                <Label fx:id="receivedCountLabel" styleClass="t15, semibold, ink2"/>
+                <Label styleClass="t15, bold" text="Total del pedido"/>
+            </VBox>
+            <Label fx:id="totalLabel" styleClass="t34, mono, bold"/>
+        </HBox>
+        <Region HBox.hgrow="ALWAYS"/>
+        <ActionButton label="Cancelar" shortcut="Esc" onAction="#onCancelAction"/>
+        <ActionButton fx:id="primaryActionButton" label="Seguir" shortcut="Enter" styleClass="primary, wide"
+                      onAction="#onPrimaryAction"/>
+    </footer>
+</DialogFrame>
