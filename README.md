@@ -1,1 +1,1 @@
-# altura-point-of-sale
+# belem-point-of-sale
