@@ -21,7 +21,7 @@
             <ActionButton fx:id="nextRangeButton" icon="ARROW_RIGHT" accessibleText="Periodo siguiente"
                           styleClass="range-step" onAction="#onNextRangeAction"/>
         </HBox>
-        <ActionButton fx:id="todayButton" label="Volver a hoy" shortcut="Inicio" styleClass="small"
+        <ActionButton fx:id="todayButton" label="Volver a hoy" shortcut="H" styleClass="small"
                       onAction="#onTodayAction"/>
     </HBox>
     <Label fx:id="currentStateLabel" styleClass="t16, medium, ink2" wrapText="true"

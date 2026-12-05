@@ -54,7 +54,7 @@ public final class ProductFormDialogController implements OverlayDialog {
     private static final List<String> UNIT_TITLES = List.of("Pieza", "Kilo");
     private static final List<SaleUnit> UNITS = List.of(SaleUnit.PIECE, SaleUnit.KILOGRAM);
     private static final int MAX_NAME_LENGTH = 60;
-    private static final int MAX_BARCODE_LENGTH = 13;
+    private static final int MAX_BARCODE_LENGTH = 48;
     private static final int MAX_MONEY_DIGITS = 5;
     private static final int MONEY_DECIMALS = 2;
     private static final int MAX_QUANTITY_DIGITS = 5;
@@ -164,7 +164,7 @@ public final class ProductFormDialogController implements OverlayDialog {
         unitChoiceBar.setOptions(UNIT_TITLES);
         unitChoiceBar.setOnChoice(_ -> onUnitChanged());
         nameFormField.getTextField().setTextFormatter(TextFilters.maxLength(MAX_NAME_LENGTH));
-        barcodeFormField.getTextField().setTextFormatter(TextFilters.digits(MAX_BARCODE_LENGTH));
+        barcodeFormField.getTextField().setTextFormatter(TextFilters.barcode(MAX_BARCODE_LENGTH));
         categoryFormField.getTextField().setTextFormatter(TextFilters.maxLength(MAX_NAME_LENGTH));
         supplierFormField.getTextField().setTextFormatter(TextFilters.maxLength(MAX_NAME_LENGTH));
         priceFormField.getTextField().setTextFormatter(TextFilters.decimal(MAX_MONEY_DIGITS, MONEY_DECIMALS));
@@ -212,7 +212,8 @@ public final class ProductFormDialogController implements OverlayDialog {
     public void handleKeyPressed(KeyEvent event) {
         KeyCode keyCode = event.getCode();
         boolean isOnUnit = fieldFocus.current() == unitChoiceBar;
-        if (keyCode == KeyCode.F12) {
+        boolean isSaveKey = keyCode == KeyCode.F12 || keyCode == KeyCode.ENTER && event.isShortcutDown();
+        if (isSaveKey) {
             save();
         } else if (keyCode == KeyCode.ESCAPE) {
             leave();
@@ -224,14 +225,20 @@ public final class ProductFormDialogController implements OverlayDialog {
             fieldFocus.move(BACKWARD);
         } else if (isOnUnit && Set.of(KeyCode.LEFT, KeyCode.RIGHT, KeyCode.SPACE).contains(keyCode)) {
             unitChoiceBar.chooseNext(FORWARD);
-        } else if (isOnUnit && keyCode == KeyCode.P) {
-            unitChoiceBar.choose(UNITS.indexOf(SaleUnit.PIECE));
-        } else if (isOnUnit && keyCode == KeyCode.K) {
-            unitChoiceBar.choose(UNITS.indexOf(SaleUnit.KILOGRAM));
         }
         if (Set.of(KeyCode.F12, KeyCode.ESCAPE, KeyCode.ENTER, KeyCode.DOWN, KeyCode.UP, KeyCode.TAB).contains(keyCode)
                 || isOnUnit) {
             event.consume();
+        }
+    }
+
+    @Override
+    public void handleShortcutKey(KeyCode keyCode) {
+        boolean isOnUnit = fieldFocus.current() == unitChoiceBar;
+        if (isOnUnit && keyCode == KeyCode.P) {
+            unitChoiceBar.choose(UNITS.indexOf(SaleUnit.PIECE));
+        } else if (isOnUnit && keyCode == KeyCode.K) {
+            unitChoiceBar.choose(UNITS.indexOf(SaleUnit.KILOGRAM));
         }
     }
 

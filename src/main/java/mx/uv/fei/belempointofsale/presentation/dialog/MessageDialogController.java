@@ -13,7 +13,6 @@ public final class MessageDialogController implements OverlayDialog {
     public static final String VIEW = "dialog/message-dialog.fxml";
 
     private final Workspace workspace;
-    private boolean shouldCloseOnTyping;
 
     @FXML
     private DialogFrame dialogFrame;
@@ -23,7 +22,6 @@ public final class MessageDialogController implements OverlayDialog {
     }
 
     public void open(MessageRequest request) {
-        shouldCloseOnTyping = request.shouldCloseOnTyping();
         dialogFrame.setTitle(request.title());
         dialogFrame.setIcon(request.icon());
         dialogFrame.getContent().setAll(request.body());
@@ -34,31 +32,8 @@ public final class MessageDialogController implements OverlayDialog {
         KeyCode keyCode = event.getCode();
         if (keyCode == KeyCode.ENTER || keyCode == KeyCode.ESCAPE) {
             workspace.closeDialog();
-            event.consume();
-        } else if (shouldCloseOnTyping && keyCode.isFunctionKey()) {
-            workspace.closeDialog();
-            workspace.dispatchKey(event);
-        } else if (shouldCloseOnTyping && (keyCode.isLetterKey() || keyCode.isDigitKey() || keyCode.isKeypadKey())) {
-            workspace.closeDialog();
-        } else {
-            event.consume();
         }
-    }
-
-    @Override
-    public boolean shouldKeepBackgroundFocus() {
-        return shouldCloseOnTyping;
-    }
-
-    @Override
-    public boolean canAcceptScans() {
-        return shouldCloseOnTyping;
-    }
-
-    @Override
-    public void handleBarcodeScanned(String barcode) {
-        workspace.closeDialog();
-        workspace.dispatchScan(barcode);
+        event.consume();
     }
 
     @FXML

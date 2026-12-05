@@ -1,5 +1,6 @@
 package mx.uv.fei.belempointofsale.presentation;
 
+import mx.uv.fei.belempointofsale.logic.backup.BackupManager;
 import mx.uv.fei.belempointofsale.logic.cash.CashManager;
 import mx.uv.fei.belempointofsale.logic.customer.CustomerManager;
 import mx.uv.fei.belempointofsale.logic.product.ProductManager;
@@ -22,5 +23,6 @@ public record Managers(
         HouseUseManager houseUse,
         ReturnManager returns,
         CashManager cash,
-        ReportManager reports) {
+        ReportManager reports,
+        BackupManager backups) {
 }

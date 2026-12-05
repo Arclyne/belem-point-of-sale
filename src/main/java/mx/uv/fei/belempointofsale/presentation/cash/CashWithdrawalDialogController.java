@@ -4,6 +4,7 @@ import static mx.uv.fei.belempointofsale.presentation.control.Styles.KEYCAP;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.SUGGESTION_CHIP;
 
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.function.BiConsumer;
 
 import javafx.fxml.FXML;
@@ -20,6 +21,7 @@ import mx.uv.fei.belempointofsale.presentation.Workspace;
 import mx.uv.fei.belempointofsale.presentation.control.FieldFocus;
 import mx.uv.fei.belempointofsale.presentation.control.FormField;
 import mx.uv.fei.belempointofsale.presentation.control.Nodes;
+import mx.uv.fei.belempointofsale.presentation.control.QuickKeys;
 import mx.uv.fei.belempointofsale.presentation.control.TextFilters;
 import mx.uv.fei.belempointofsale.presentation.control.ValueRow;
 import mx.uv.fei.belempointofsale.presentation.format.Formats;
@@ -29,7 +31,6 @@ public final class CashWithdrawalDialogController implements OverlayDialog {
 
     public static final String VIEW = "cash/cash-withdrawal-dialog.fxml";
     private static final List<String> REASONS = List.of("Compras", "Pago a proveedor", "Gasto de la casa");
-    private static final List<KeyCode> REASON_KEYS = List.of(KeyCode.F1, KeyCode.F2, KeyCode.F3);
     private static final int MAX_MONEY_DIGITS = 7;
     private static final int MONEY_DECIMALS = 2;
     private static final int MAX_NOTE_LENGTH = 40;
@@ -68,7 +69,7 @@ public final class CashWithdrawalDialogController implements OverlayDialog {
         for (int index = 0; index < REASONS.size(); index++) {
             String reason = REASONS.get(index);
             Label chip = Nodes.label(reason, SUGGESTION_CHIP);
-            chip.setGraphic(Nodes.label(REASON_KEYS.get(index).getName(), KEYCAP));
+            chip.setGraphic(Nodes.label(QuickKeys.keycap(index), KEYCAP));
             chip.setOnMouseClicked(_ -> noteFormField.setText(reason));
             noteFormField.getExtras().add(chip);
         }
@@ -85,11 +86,12 @@ public final class CashWithdrawalDialogController implements OverlayDialog {
     public void handleKeyPressed(KeyEvent event) {
         KeyCode keyCode = event.getCode();
         boolean isOnAmount = fieldFocus.current() == amountFormField.getTextField();
+        OptionalInt reasonIndex = QuickKeys.indexOf(event);
         boolean isHandled = true;
         if (keyCode == KeyCode.TAB || keyCode == KeyCode.DOWN || keyCode == KeyCode.UP) {
             fieldFocus.focus(isOnAmount ? noteFormField.getTextField() : amountFormField.getTextField());
-        } else if (REASON_KEYS.contains(keyCode)) {
-            noteFormField.setText(REASONS.get(REASON_KEYS.indexOf(keyCode)));
+        } else if (reasonIndex.isPresent() && reasonIndex.getAsInt() < REASONS.size()) {
+            noteFormField.setText(REASONS.get(reasonIndex.getAsInt()));
         } else if (keyCode == KeyCode.ESCAPE) {
             workspace.closeDialog();
         } else if (keyCode == KeyCode.ENTER && isOnAmount && noteFormField.getText().isEmpty() && amountCents() > 0) {

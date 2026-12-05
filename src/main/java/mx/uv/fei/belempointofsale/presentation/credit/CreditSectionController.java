@@ -128,6 +128,8 @@ public final class CreditSectionController implements SectionController {
     private static final String SEE_ITEMS = "Ver qué se llevó";
     private static final String STRIP_OWES = "%s debe";
     private static final String PAID_NOTE = "%s abonó %s";
+    private static final String NO_DEBT_NOTE = "%s no debe nada";
+    private static final String NO_DEBT_TEXT = "No hay nada que abonar.";
     private static final String PAID_STILL_OWES = "Ahora debe %s. El dinero entra a la caja.";
     private static final String PAID_ALL = "Ya no debe nada. El dinero entra a la caja.";
     private static final String RENAMED_NOTE = "«%s» ahora se llama «%s»";
@@ -307,13 +309,15 @@ public final class CreditSectionController implements SectionController {
             Optional<CustomerPaymentDialogController> paymentDialog =
                     workspace.openDialog(CustomerPaymentDialogController.VIEW);
             paymentDialog.ifPresent(dialog -> dialog.open(customer, this::onPaymentSaved));
+        } else {
+            workspace.showNotice(BannerKind.INFO, String.format(NO_DEBT_NOTE, customer.name()), NO_DEBT_TEXT);
         }
     }
 
     private void onPaymentSaved(CustomerDTO customer, long amountCents) {
         long remainingCents = customer.debtCents() - amountCents;
         refresh(customer.id());
-        noteBannerView.show(
+        workspace.showNotice(
                 BannerKind.OK,
                 String.format(PAID_NOTE, customer.name(), Formats.money(amountCents)),
                 remainingCents > 0 ? String.format(PAID_STILL_OWES, Formats.money(remainingCents)) : PAID_ALL);
@@ -331,10 +335,10 @@ public final class CreditSectionController implements SectionController {
             searchTextField.clear();
             filterChoiceBar.select(EVERYONE_FILTER);
             refresh(outcome.customerId());
-            noteBannerView.show(BannerKind.OK, String.format(CREATED_NOTE, outcome.name()), CREATED_TEXT);
+            workspace.showNotice(BannerKind.OK, String.format(CREATED_NOTE, outcome.name()), CREATED_TEXT);
         } else {
             refresh(outcome.customerId());
-            noteBannerView.show(
+            workspace.showNotice(
                     BannerKind.OK, String.format(RENAMED_NOTE, outcome.previousName(), outcome.name()), RENAMED_TEXT);
         }
     }

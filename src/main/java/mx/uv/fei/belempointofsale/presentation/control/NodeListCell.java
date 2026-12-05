@@ -9,12 +9,14 @@ import javafx.scene.control.ListCell;
 public final class NodeListCell<T> extends ListCell<T> {
 
     private static final String STYLE_CLASS = "row-cell";
+    private static final double WIDTH_OF_THE_LIST = 0;
 
     private final BiFunction<T, RowState, Node> rowBuilder;
 
     public NodeListCell(BiFunction<T, RowState, Node> rowBuilder) {
         this.rowBuilder = rowBuilder;
         getStyleClass().add(STYLE_CLASS);
+        setPrefWidth(WIDTH_OF_THE_LIST);
         selectedProperty().addListener((_, _, _) -> render());
     }
 

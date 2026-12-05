@@ -141,7 +141,7 @@ public final class CashSectionController implements SectionController {
         boolean isHandled = true;
         switch (event.getCode()) {
             case ENTER, F12 -> onCountAction();
-            case F6 -> onWithdrawAction();
+            case F7 -> onWithdrawAction();
             case ESCAPE -> noteBannerView.hide();
             default -> isHandled = false;
         }
@@ -170,11 +170,11 @@ public final class CashSectionController implements SectionController {
     private void onCounted(CashCountDTO count) {
         String counted = Formats.money(count.countedCents());
         if (count.isFirst()) {
-            noteBannerView.show(BannerKind.OK, String.format(FIRST_COUNT_NOTE, counted), FIRST_COUNT_TEXT);
+            workspace.showNotice(BannerKind.OK, String.format(FIRST_COUNT_NOTE, counted), FIRST_COUNT_TEXT);
         } else if (count.differenceCents() == 0) {
-            noteBannerView.show(BannerKind.OK, String.format(EXACT_COUNT_NOTE, counted), NOTHING);
+            workspace.showNotice(BannerKind.OK, String.format(EXACT_COUNT_NOTE, counted), NOTHING);
         } else {
-            noteBannerView.show(
+            workspace.showNotice(
                     BannerKind.OK,
                     String.format(UNEVEN_COUNT_NOTE, CashTexts.difference(count.differenceCents()), counted),
                     UNEVEN_COUNT_TEXT);
@@ -183,7 +183,7 @@ public final class CashSectionController implements SectionController {
 
     private void onWithdrawn(long amountCents, String note) {
         long expectedCents = status.map(CashStatus::expectedCents).orElse(NO_CASH);
-        noteBannerView.show(
+        workspace.showNotice(
                 BannerKind.OK,
                 String.format(WITHDRAWN_NOTE, Formats.money(amountCents))
                         + (note.isEmpty() ? NOTHING : String.format(WITHDRAWN_REASON, note)),

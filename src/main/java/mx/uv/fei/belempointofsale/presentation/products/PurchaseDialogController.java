@@ -11,6 +11,7 @@ import static mx.uv.fei.belempointofsale.presentation.control.Styles.T18;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.function.Consumer;
 
@@ -28,6 +29,8 @@ import mx.uv.fei.belempointofsale.dto.ProductDTO;
 import mx.uv.fei.belempointofsale.dto.PurchaseLineDraft;
 import mx.uv.fei.belempointofsale.dto.SupplierDTO;
 import mx.uv.fei.belempointofsale.logic.OperationFailedException;
+import mx.uv.fei.belempointofsale.logic.barcode.Barcode;
+import mx.uv.fei.belempointofsale.logic.barcode.InvalidBarcodeException;
 import mx.uv.fei.belempointofsale.logic.product.ProductSearch;
 import mx.uv.fei.belempointofsale.logic.product.PurchaseManager;
 import mx.uv.fei.belempointofsale.logic.text.SearchText;
@@ -259,12 +262,14 @@ public final class PurchaseDialogController implements OverlayDialog {
         KeyCode keyCode = event.getCode();
         boolean isAdding = addTextField.isFocused();
         boolean isHandled = true;
-        if (keyCode == KeyCode.F12) {
+        if (keyCode == KeyCode.F12 || keyCode == KeyCode.ENTER && event.isShortcutDown()) {
             save();
         } else if (keyCode == KeyCode.ESCAPE) {
             leaveLinesStep();
         } else if (isAdding && (keyCode == KeyCode.DOWN || keyCode == KeyCode.UP)) {
             matchOptionList.move(keyCode == KeyCode.DOWN ? NEXT : PREVIOUS);
+        } else if (isAdding && keyCode == KeyCode.ENTER && matches.isEmpty()) {
+            lookUpTypedCode(addTextField.getText().trim());
         } else if (isAdding && keyCode == KeyCode.ENTER) {
             addMatch(matchOptionList.selectedIndex());
         } else if (keyCode == KeyCode.ENTER || keyCode == KeyCode.DOWN) {
@@ -273,14 +278,29 @@ public final class PurchaseDialogController implements OverlayDialog {
             moveRow(PREVIOUS);
         } else if (keyCode == KeyCode.TAB) {
             switchColumn();
-        } else if (keyCode.isLetterKey() && !isAdding) {
-            addTextField.requestFocus();
-            isHandled = false;
         } else {
             isHandled = false;
         }
         if (isHandled) {
             event.consume();
+        }
+    }
+
+    private void lookUpTypedCode(String typedCode) {
+        try {
+            if (!typedCode.isEmpty()) {
+                handleBarcodeScanned(Barcode.of(typedCode).value());
+            }
+        } catch (InvalidBarcodeException _) {
+            handleScanRejected();
+        }
+    }
+
+    @Override
+    public void handleShortcutKey(KeyCode keyCode) {
+        if (isOnLinesStep && keyCode.isLetterKey() && !addTextField.isFocused()) {
+            addTextField.requestFocus();
+            addTextField.appendText(keyCode.getName().toLowerCase(Locale.ROOT));
         }
     }
 

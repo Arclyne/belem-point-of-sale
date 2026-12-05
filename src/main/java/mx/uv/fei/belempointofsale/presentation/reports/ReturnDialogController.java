@@ -33,6 +33,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.OptionalInt;
 
 import javafx.css.PseudoClass;
 import javafx.fxml.FXML;
@@ -62,6 +63,7 @@ import mx.uv.fei.belempointofsale.presentation.control.BannerView;
 import mx.uv.fei.belempointofsale.presentation.control.DialogFrame;
 import mx.uv.fei.belempointofsale.presentation.control.FieldFocus;
 import mx.uv.fei.belempointofsale.presentation.control.Nodes;
+import mx.uv.fei.belempointofsale.presentation.control.QuickKeys;
 import mx.uv.fei.belempointofsale.presentation.control.PhotoView;
 import mx.uv.fei.belempointofsale.presentation.control.TextFilters;
 import mx.uv.fei.belempointofsale.presentation.control.ValueRow;
@@ -161,7 +163,7 @@ public final class ReturnDialogController implements OverlayDialog {
             fieldFocus.ifPresent(focus -> focus.move(NEXT));
         } else if (keyCode == KeyCode.UP || keyCode == KeyCode.TAB) {
             fieldFocus.ifPresent(focus -> focus.move(PREVIOUS));
-        } else if (keyCode == KeyCode.F1) {
+        } else if (QuickKeys.indexOf(event).equals(OptionalInt.of(0))) {
             onReturnAllAction();
         } else if (keyCode == KeyCode.ESCAPE) {
             workspace.closeDialog();
@@ -303,7 +305,7 @@ public final class ReturnDialogController implements OverlayDialog {
             ReturnQuote quote = managers.returns().register(sale, quantities, customerDebtCents);
             workspace.closeDialog();
             returnedListener.run();
-            MessageRequest doneMessage = new MessageRequest(DONE_TITLE, Icon.CHECK, buildDoneBody(quote), false);
+            MessageRequest doneMessage = new MessageRequest(DONE_TITLE, Icon.CHECK, buildDoneBody(quote));
             Optional<MessageDialogController> doneDialog = workspace.openDialog(MessageDialogController.VIEW);
             doneDialog.ifPresent(dialog -> dialog.open(doneMessage));
         } catch (OperationFailedException e) {

@@ -86,4 +86,44 @@ class CartTest {
 
         assertEquals(3125, cart.costCents());
     }
+
+    @Test
+    void insert_RemovedLineAtItsOldPlace_PutsItBackBeforeLaterLines() {
+        cart.addPieces(COLA, 1);
+        cart.add(CartLine.ofWeight(CHEESE, 250));
+        CartLine removedLine = cart.lines().getFirst();
+        cart.remove(0);
+
+        cart.insert(0, removedLine);
+
+        assertEquals(COLA.id(), cart.lines().getFirst().product().id());
+        assertEquals(2, cart.size());
+    }
+
+    @Test
+    void insert_IndexPastTheEnd_AddsTheLineLast() {
+        cart.addPieces(COLA, 1);
+
+        cart.insert(5, CartLine.ofWeight(CHEESE, 250));
+
+        assertEquals(CHEESE.id(), cart.lines().getLast().product().id());
+    }
+
+    @Test
+    void setPieces_SixPieces_ReplacesTheQuantity() {
+        cart.addPieces(COLA, 2);
+
+        cart.setPieces(0, 6);
+
+        assertEquals(6, cart.lines().getFirst().pieces());
+    }
+
+    @Test
+    void setPieces_ZeroPieces_KeepsOnePiece() {
+        cart.addPieces(COLA, 2);
+
+        cart.setPieces(0, 0);
+
+        assertEquals(1, cart.lines().getFirst().pieces());
+    }
 }

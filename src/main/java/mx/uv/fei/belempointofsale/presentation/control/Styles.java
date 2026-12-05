@@ -52,6 +52,7 @@ public final class Styles {
     public static final String LIST_CARD = "list-card";
     public static final String LIST_HEADER = "list-header";
     public static final String LIST_ROW = "list-row";
+    public static final String LIST_ROW_COMPACT = "list-row compact-row";
     public static final String LIST_ROW_CLICKABLE = "list-row clickable";
     public static final String LOW_STOCK = "low-stock";
     public static final String LOW_SUPPLIER = "low-supplier";
@@ -88,10 +89,12 @@ public final class Styles {
     public static final String RETURN_SOLD = "return-sold";
     public static final String ROW_DEBT = "row-debt";
     public static final String ROW_MAIN = "row-main";
+    public static final String ROW_MAIN_LINE = "row-main-line";
     public static final String ROW_MARKER = "row-marker";
     public static final String ROW_NUMBER = "row-number";
     public static final String ROW_PRICE = "row-price";
     public static final String ROW_STOCK = "row-stock";
+    public static final String ROW_UNIT_PRICE = "row-unit-price";
     public static final String SALE_DAY = "sale-day";
     public static final String SALE_DETAIL = "sale-detail";
     public static final String SALE_TIME = "sale-time";

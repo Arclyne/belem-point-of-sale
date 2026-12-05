@@ -29,6 +29,7 @@ import static mx.uv.fei.belempointofsale.presentation.control.Styles.WIDE;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.function.Consumer;
 
 import javafx.fxml.FXML;
@@ -55,6 +56,7 @@ import mx.uv.fei.belempointofsale.presentation.control.DialogFrame;
 import mx.uv.fei.belempointofsale.presentation.control.FormField;
 import mx.uv.fei.belempointofsale.presentation.control.Nodes;
 import mx.uv.fei.belempointofsale.presentation.control.OptionList;
+import mx.uv.fei.belempointofsale.presentation.control.QuickKeys;
 import mx.uv.fei.belempointofsale.presentation.control.TextFilters;
 import mx.uv.fei.belempointofsale.presentation.control.ValueRow;
 import mx.uv.fei.belempointofsale.presentation.format.Formats;
@@ -64,7 +66,6 @@ import mx.uv.fei.belempointofsale.presentation.icon.Icon;
 public final class PaymentDialogController implements OverlayDialog {
 
     public static final String VIEW = "checkout/payment-dialog.fxml";
-    private static final List<KeyCode> QUICK_KEYS = List.of(KeyCode.F1, KeyCode.F2, KeyCode.F3, KeyCode.F4);
     private static final int MAX_MONEY_DIGITS = 7;
     private static final int MONEY_DECIMALS = 2;
     private static final int MAX_NAME_LENGTH = 40;
@@ -153,7 +154,7 @@ public final class PaymentDialogController implements OverlayDialog {
         for (int index = 0; index < quickPayments.size(); index++) {
             long quickPayment = quickPayments.get(index);
             ActionButton quickButton = ActionButton.of(
-                    index == 0 ? EXACT : Formats.wholeMoney(quickPayment), QUICK_KEYS.get(index).getName());
+                    index == 0 ? EXACT : Formats.wholeMoney(quickPayment), QuickKeys.keycap(index));
             quickButton.getStyleClass().add(QUICK_BUTTON);
             quickButton.setOnAction(_ -> paidFormField.setText(DecimalInput.centsToText(quickPayment)));
             quickHBox.getChildren().add(quickButton);
@@ -167,6 +168,13 @@ public final class PaymentDialogController implements OverlayDialog {
             handleCreditKey(event);
         } else {
             handleCashKey(event);
+        }
+    }
+
+    @Override
+    public void handleShortcutKey(KeyCode keyCode) {
+        if (keyCode == KeyCode.F && !isChoosingCustomer) {
+            startCredit();
         }
     }
 
@@ -201,10 +209,11 @@ public final class PaymentDialogController implements OverlayDialog {
 
     private void handleCashKey(KeyEvent event) {
         KeyCode keyCode = event.getCode();
+        OptionalInt quickIndex = QuickKeys.indexOf(event);
         boolean isHandled = true;
-        if (QUICK_KEYS.contains(keyCode) && QUICK_KEYS.indexOf(keyCode) < quickPayments.size()) {
-            paidFormField.setText(DecimalInput.centsToText(quickPayments.get(QUICK_KEYS.indexOf(keyCode))));
-        } else if (keyCode == KeyCode.F) {
+        if (quickIndex.isPresent() && quickIndex.getAsInt() < quickPayments.size()) {
+            paidFormField.setText(DecimalInput.centsToText(quickPayments.get(quickIndex.getAsInt())));
+        } else if (keyCode == KeyCode.F && event.isShortcutDown()) {
             startCredit();
         } else if (keyCode == KeyCode.ESCAPE) {
             workspace.closeDialog();

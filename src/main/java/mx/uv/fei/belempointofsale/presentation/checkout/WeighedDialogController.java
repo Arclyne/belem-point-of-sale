@@ -2,6 +2,7 @@ package mx.uv.fei.belempointofsale.presentation.checkout;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.function.Consumer;
 
 import javafx.fxml.FXML;
@@ -17,6 +18,7 @@ import mx.uv.fei.belempointofsale.presentation.Workspace;
 import mx.uv.fei.belempointofsale.presentation.control.ActionButton;
 import mx.uv.fei.belempointofsale.presentation.control.ChoiceBar;
 import mx.uv.fei.belempointofsale.presentation.control.FormField;
+import mx.uv.fei.belempointofsale.presentation.control.QuickKeys;
 import mx.uv.fei.belempointofsale.presentation.control.TextFilters;
 import mx.uv.fei.belempointofsale.presentation.control.ValueRow;
 import mx.uv.fei.belempointofsale.presentation.format.Formats;
@@ -32,7 +34,6 @@ public final class WeighedDialogController implements OverlayDialog {
     private static final List<String> MONEY_QUICK_VALUES = List.of("10", "20", "50", "100");
     private static final List<String> WEIGHT_QUICK_LABELS = List.of("¼ kg", "½ kg", "¾ kg", "1 kg");
     private static final List<String> WEIGHT_QUICK_VALUES = List.of("0.250", "0.500", "0.750", "1");
-    private static final List<KeyCode> QUICK_KEYS = List.of(KeyCode.F1, KeyCode.F2, KeyCode.F3, KeyCode.F4);
     private static final int MAX_MONEY_DIGITS = 5;
     private static final int MONEY_DECIMALS = 2;
     private static final int MAX_WEIGHT_DIGITS = 3;
@@ -107,11 +108,12 @@ public final class WeighedDialogController implements OverlayDialog {
     @Override
     public void handleKeyPressed(KeyEvent event) {
         KeyCode keyCode = event.getCode();
+        OptionalInt quickIndex = QuickKeys.indexOf(event);
         boolean isHandled = true;
-        if (keyCode == KeyCode.TAB || keyCode == KeyCode.K) {
+        if (keyCode == KeyCode.TAB) {
             modeChoiceBar.chooseNext(NEXT);
-        } else if (QUICK_KEYS.contains(keyCode)) {
-            amountFormField.setText(quickValues().get(QUICK_KEYS.indexOf(keyCode)));
+        } else if (quickIndex.isPresent() && quickIndex.getAsInt() < quickValues().size()) {
+            amountFormField.setText(quickValues().get(quickIndex.getAsInt()));
         } else if (keyCode == KeyCode.ESCAPE) {
             workspace.closeDialog();
         } else if (keyCode == KeyCode.ENTER) {
@@ -121,6 +123,13 @@ public final class WeighedDialogController implements OverlayDialog {
         }
         if (isHandled) {
             event.consume();
+        }
+    }
+
+    @Override
+    public void handleShortcutKey(KeyCode keyCode) {
+        if (keyCode == KeyCode.K) {
+            modeChoiceBar.chooseNext(NEXT);
         }
     }
 
@@ -163,7 +172,7 @@ public final class WeighedDialogController implements OverlayDialog {
         quickHBox.getChildren().clear();
         for (int index = 0; index < quickLabels.size(); index++) {
             String quickValue = quickValues().get(index);
-            ActionButton quickButton = ActionButton.of(quickLabels.get(index), QUICK_KEYS.get(index).getName());
+            ActionButton quickButton = ActionButton.of(quickLabels.get(index), QuickKeys.keycap(index));
             quickButton.getStyleClass().add(QUICK_STYLE_CLASS);
             quickButton.setOnAction(_ -> amountFormField.setText(quickValue));
             quickHBox.getChildren().add(quickButton);

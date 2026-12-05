@@ -8,17 +8,22 @@
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import mx.uv.fei.belempointofsale.presentation.ScaledPane?>
-<?import mx.uv.fei.belempointofsale.presentation.control.BannerView?>
+<?import mx.uv.fei.belempointofsale.presentation.control.ToastStack?>
 <?import mx.uv.fei.belempointofsale.presentation.icon.IconView?>
 
 <ScaledPane fx:id="rootScaledPane" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
             fx:controller="mx.uv.fei.belempointofsale.presentation.MainWindowController">
     <StackPane fx:id="layersStackPane" styleClass="window">
-        <BorderPane>
+        <BorderPane minWidth="0" minHeight="0">
             <top>
                 <HBox styleClass="top-bar">
                     <HBox fx:id="sectionTabsHBox" styleClass="section-tabs"/>
                     <Region HBox.hgrow="ALWAYS"/>
+                    <HBox fx:id="numLockIndicatorHBox" styleClass="num-lock-indicator" visible="false"
+                          managed="false">
+                        <IconView icon="WARNING" size="18" styleClass="warning-icon"/>
+                        <Label styleClass="num-lock-indicator-label" text="Bloq Num apagado"/>
+                    </HBox>
                     <HBox fx:id="cashIndicatorHBox" styleClass="cash-indicator">
                         <IconView icon="CLOCK" size="18"/>
                         <Label fx:id="cashIndicatorLabel" styleClass="cash-indicator-label"/>
@@ -36,15 +41,15 @@
                 </HBox>
             </top>
             <center>
-                <StackPane fx:id="sectionContentStackPane" styleClass="section-content"/>
+                <StackPane fx:id="sectionContentStackPane" styleClass="section-content" alignment="TOP_LEFT"
+                           minWidth="0" minHeight="0"/>
             </center>
         </BorderPane>
         <StackPane fx:id="dialogLayerStackPane" visible="false"/>
-        <BannerView fx:id="noticeBannerView" styleClass="window-notice" maxWidth="640" maxHeight="-Infinity"
-                    StackPane.alignment="TOP_CENTER">
+        <ToastStack fx:id="toastStack" maxWidth="640" StackPane.alignment="BOTTOM_CENTER">
             <StackPane.margin>
-                <Insets top="8"/>
+                <Insets bottom="96"/>
             </StackPane.margin>
-        </BannerView>
+        </ToastStack>
     </StackPane>
 </ScaledPane>

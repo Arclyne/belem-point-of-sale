@@ -65,6 +65,14 @@ public final class Cart {
         lines.set(lineIndex, CartLine.ofPieces(line.product(), Math.max(MIN_PIECES, line.pieces() + piecesDelta)));
     }
 
+    public void insert(int lineIndex, CartLine line) {
+        lines.add(Math.min(lineIndex, lines.size()), line);
+    }
+
+    public void setPieces(int lineIndex, long pieces) {
+        lines.set(lineIndex, CartLine.ofPieces(lines.get(lineIndex).product(), Math.max(MIN_PIECES, pieces)));
+    }
+
     public void remove(int lineIndex) {
         lines.remove(lineIndex);
     }

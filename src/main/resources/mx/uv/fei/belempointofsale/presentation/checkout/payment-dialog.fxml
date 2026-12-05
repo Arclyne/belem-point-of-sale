@@ -8,7 +8,7 @@
 <?import mx.uv.fei.belempointofsale.presentation.control.OptionList?>
 <?import mx.uv.fei.belempointofsale.presentation.control.ValueRow?>
 
-<DialogFrame fx:id="dialogFrame" maxWidth="620" prefWidth="620" xmlns="http://javafx.com/javafx"
+<DialogFrame fx:id="dialogFrame" maxWidth="690" prefWidth="690" xmlns="http://javafx.com/javafx"
              xmlns:fx="http://javafx.com/fxml"
              fx:controller="mx.uv.fei.belempointofsale.presentation.checkout.PaymentDialogController">
     <VBox fx:id="cashStepVBox" styleClass="dialog-step">

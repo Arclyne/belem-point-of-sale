@@ -11,10 +11,10 @@
              xmlns:fx="http://javafx.com/fxml"
              fx:controller="mx.uv.fei.belempointofsale.presentation.reports.RangeDialogController">
     <HBox styleClass="calendar-header">
-        <ActionButton icon="ARROW_LEFT" shortcut="RePág" accessibleText="Mes anterior" styleClass="small"
+        <ActionButton icon="ARROW_LEFT" shortcut="Ctrl ←" accessibleText="Mes anterior" styleClass="small"
                       onAction="#onPreviousMonthAction"/>
         <Label fx:id="monthLabel" styleClass="calendar-month" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
-        <ActionButton fx:id="nextMonthButton" icon="ARROW_RIGHT" shortcut="AvPág" accessibleText="Mes siguiente"
+        <ActionButton fx:id="nextMonthButton" icon="ARROW_RIGHT" shortcut="Ctrl →" accessibleText="Mes siguiente"
                       styleClass="small" onAction="#onNextMonthAction"/>
     </HBox>
     <GridPane fx:id="calendarGridPane" styleClass="calendar-grid">
@@ -33,7 +33,9 @@
         <Label styleClass="keycap" text="← → ↑ ↓"/>
         <Label styleClass="t14, medium, ink2" text="mueve"/>
         <Label styleClass="keycap" text="Enter"/>
-        <Label styleClass="t14, medium, ink2" text="marca el día"/>
+        <Label styleClass="t14, medium, ink2" text="marca el día; otra vez, ver reporte"/>
+        <Label styleClass="keycap" text="H"/>
+        <Label styleClass="t14, medium, ink2" text="hoy"/>
     </HBox>
     <footer>
         <ActionButton label="Cancelar" shortcut="Esc" onAction="#onCancelAction"/>

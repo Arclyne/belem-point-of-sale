@@ -3,6 +3,7 @@ package mx.uv.fei.belempointofsale;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.time.Clock;
+import java.util.Optional;
 
 import javafx.application.Application;
 import javafx.application.Platform;
@@ -16,6 +17,8 @@ import mx.uv.fei.belempointofsale.config.ConfigurationException;
 import mx.uv.fei.belempointofsale.dataaccess.ConnectionProvider;
 import mx.uv.fei.belempointofsale.dataaccess.DataAccessException;
 import mx.uv.fei.belempointofsale.dataaccess.SqliteConnectionProvider;
+import mx.uv.fei.belempointofsale.dataaccess.backup.BackupLocations;
+import mx.uv.fei.belempointofsale.dataaccess.backup.SqliteBackupStore;
 import mx.uv.fei.belempointofsale.dataaccess.cash.SqliteCashDAO;
 import mx.uv.fei.belempointofsale.dataaccess.customer.SqliteCustomerDAO;
 import mx.uv.fei.belempointofsale.dataaccess.image.FileProductImageStore;
@@ -29,9 +32,12 @@ import mx.uv.fei.belempointofsale.dataaccess.sale.SqliteHouseUseDAO;
 import mx.uv.fei.belempointofsale.dataaccess.sale.SqliteOpenSaleDAO;
 import mx.uv.fei.belempointofsale.dataaccess.sale.SqliteSaleDAO;
 import mx.uv.fei.belempointofsale.dataaccess.schema.SchemaInitializer;
+import mx.uv.fei.belempointofsale.dataaccess.setting.SettingDAO;
 import mx.uv.fei.belempointofsale.dataaccess.setting.SqliteSettingDAO;
 import mx.uv.fei.belempointofsale.dataaccess.spreadsheet.XlsxSpreadsheetReader;
 import mx.uv.fei.belempointofsale.dataaccess.spreadsheet.XlsxSpreadsheetWriter;
+import mx.uv.fei.belempointofsale.logic.OperationFailedException;
+import mx.uv.fei.belempointofsale.logic.backup.BackupManager;
 import mx.uv.fei.belempointofsale.logic.cash.CashManager;
 import mx.uv.fei.belempointofsale.logic.customer.CustomerManager;
 import mx.uv.fei.belempointofsale.logic.product.ProductManager;
@@ -67,6 +73,14 @@ public final class PointOfSaleApplication extends Application {
     private static final String STARTUP_FAILED_HEADER = "No se pudo abrir el punto de venta";
     private static final String STARTUP_FAILED_CONTENT =
             "Cierra esta ventana y vuelve a abrir la aplicación. Si sigue pasando, avisa a quien la instaló.";
+    private static final String ALREADY_OPEN_HEADER = "El punto de venta ya está abierto";
+    private static final String ALREADY_OPEN_CONTENT =
+            "Búscalo en la barra de abajo de la pantalla y haz clic en él. No hace falta abrirlo otra vez.";
+    private static final String CLOSING_COPY_FAILED_LOG_MESSAGE = "Could not save the copy of the database on close";
+    private static final String LOCK_RELEASE_FAILED_LOG_MESSAGE = "Could not release the single instance lock";
+
+    private Optional<SingleInstanceLock> instanceLock = Optional.empty();
+    private Optional<BackupManager> backupManager = Optional.empty();
 
     @Override
     public void start(Stage stage) {
@@ -74,12 +88,35 @@ public final class PointOfSaleApplication extends Application {
             ApplicationConfiguration configuration = new ApplicationConfigurationReader().read();
             ApplicationPaths paths = ApplicationPaths.inUserHome(configuration);
             Files.createDirectories(paths.imagesDirectory());
-            ControllerFactory controllerFactory = assembleControllerFactory(paths);
-            FontRegistry.registerFonts();
-            showMainWindow(stage, controllerFactory, configuration.storeName());
+            instanceLock = SingleInstanceLock.tryAcquire(paths.lockFile());
+            if (instanceLock.isPresent()) {
+                ControllerFactory controllerFactory = assembleControllerFactory(paths);
+                FontRegistry.registerFonts();
+                showMainWindow(stage, controllerFactory, configuration.storeName());
+            } else {
+                showProblem(Alert.AlertType.INFORMATION, ALREADY_OPEN_HEADER, ALREADY_OPEN_CONTENT);
+            }
         } catch (ConfigurationException | DataAccessException | ViewLoadException | IOException e) {
             LOG.error(STARTUP_FAILED_LOG_MESSAGE, e);
-            showStartupFailure();
+            showProblem(Alert.AlertType.ERROR, STARTUP_FAILED_HEADER, STARTUP_FAILED_CONTENT);
+        }
+    }
+
+    @Override
+    public void stop() {
+        try {
+            if (backupManager.isPresent()) {
+                backupManager.get().saveDailyCopy();
+            }
+        } catch (OperationFailedException e) {
+            LOG.error(CLOSING_COPY_FAILED_LOG_MESSAGE, e);
+        }
+        try {
+            if (instanceLock.isPresent()) {
+                instanceLock.get().close();
+            }
+        } catch (IOException e) {
+            LOG.error(LOCK_RELEASE_FAILED_LOG_MESSAGE, e);
         }
     }
 
@@ -90,8 +127,14 @@ public final class PointOfSaleApplication extends Application {
         SaleDAO saleDAO = new SqliteSaleDAO(connectionProvider);
         HouseUseDAO houseUseDAO = new SqliteHouseUseDAO(connectionProvider);
         ProductDAO productDAO = new SqliteProductDAO(connectionProvider);
+        SettingDAO settingDAO = new SqliteSettingDAO(connectionProvider);
+        BackupLocations backupLocations =
+                new BackupLocations(paths.databaseFile(), paths.imagesDirectory(), paths.backupsDirectory());
+        BackupManager backups =
+                new BackupManager(new SqliteBackupStore(connectionProvider, backupLocations), settingDAO, clock);
+        backupManager = Optional.of(backups);
         Managers managers = new Managers(
-                new DisplaySettingsManager(new SqliteSettingDAO(connectionProvider)),
+                new DisplaySettingsManager(settingDAO),
                 new ProductManager(
                         productDAO,
                         new FileProductImageStore(paths.imagesDirectory()),
@@ -104,7 +147,8 @@ public final class PointOfSaleApplication extends Application {
                 new HouseUseManager(houseUseDAO, clock),
                 new ReturnManager(saleDAO, clock),
                 new CashManager(new SqliteCashDAO(connectionProvider), clock),
-                new ReportManager(saleDAO, houseUseDAO, clock));
+                new ReportManager(saleDAO, houseUseDAO, clock),
+                backups);
         return new ControllerFactory(managers, clock);
     }
 
@@ -122,11 +166,11 @@ public final class PointOfSaleApplication extends Application {
         stage.show();
     }
 
-    private void showStartupFailure() {
-        Alert alert = new Alert(Alert.AlertType.ERROR);
+    private void showProblem(Alert.AlertType alertType, String header, String content) {
+        Alert alert = new Alert(alertType);
         alert.setTitle(STARTUP_FAILED_TITLE);
-        alert.setHeaderText(STARTUP_FAILED_HEADER);
-        alert.setContentText(STARTUP_FAILED_CONTENT);
+        alert.setHeaderText(header);
+        alert.setContentText(content);
         alert.showAndWait();
         Platform.exit();
     }

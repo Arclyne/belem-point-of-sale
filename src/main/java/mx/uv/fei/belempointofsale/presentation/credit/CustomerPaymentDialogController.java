@@ -3,6 +3,7 @@ package mx.uv.fei.belempointofsale.presentation.credit;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.QUICK_BUTTON;
 
 import java.util.List;
+import java.util.OptionalInt;
 import java.util.function.BiConsumer;
 
 import javafx.fxml.FXML;
@@ -21,6 +22,7 @@ import mx.uv.fei.belempointofsale.presentation.control.ActionButton;
 import mx.uv.fei.belempointofsale.presentation.control.DialogFrame;
 import mx.uv.fei.belempointofsale.presentation.control.FormField;
 import mx.uv.fei.belempointofsale.presentation.control.Nodes;
+import mx.uv.fei.belempointofsale.presentation.control.QuickKeys;
 import mx.uv.fei.belempointofsale.presentation.control.TextFilters;
 import mx.uv.fei.belempointofsale.presentation.control.ValueRow;
 import mx.uv.fei.belempointofsale.presentation.format.Formats;
@@ -29,7 +31,6 @@ import mx.uv.fei.belempointofsale.presentation.format.Formats;
 public final class CustomerPaymentDialogController implements OverlayDialog {
 
     public static final String VIEW = "credit/customer-payment-dialog.fxml";
-    private static final List<KeyCode> QUICK_KEYS = List.of(KeyCode.F1, KeyCode.F2, KeyCode.F3, KeyCode.F4);
     private static final int MAX_MONEY_DIGITS = 6;
     private static final int MONEY_DECIMALS = 2;
     private static final String TITLE = "Abono de %s";
@@ -81,7 +82,7 @@ public final class CustomerPaymentDialogController implements OverlayDialog {
             long quickPayment = quickPayments.get(index);
             String money = Formats.wholeMoney(quickPayment);
             ActionButton quickButton =
-                    ActionButton.of(index == 0 ? String.format(ALL, money) : money, QUICK_KEYS.get(index).getName());
+                    ActionButton.of(index == 0 ? String.format(ALL, money) : money, QuickKeys.keycap(index));
             quickButton.getStyleClass().add(QUICK_BUTTON);
             quickButton.setOnAction(_ -> amountFormField.setText(DecimalInput.centsToText(quickPayment)));
             quickHBox.getChildren().add(quickButton);
@@ -92,9 +93,10 @@ public final class CustomerPaymentDialogController implements OverlayDialog {
     @Override
     public void handleKeyPressed(KeyEvent event) {
         KeyCode keyCode = event.getCode();
+        OptionalInt quickIndex = QuickKeys.indexOf(event);
         boolean isHandled = true;
-        if (QUICK_KEYS.contains(keyCode) && QUICK_KEYS.indexOf(keyCode) < quickPayments.size()) {
-            amountFormField.setText(DecimalInput.centsToText(quickPayments.get(QUICK_KEYS.indexOf(keyCode))));
+        if (quickIndex.isPresent() && quickIndex.getAsInt() < quickPayments.size()) {
+            amountFormField.setText(DecimalInput.centsToText(quickPayments.get(quickIndex.getAsInt())));
         } else if (keyCode == KeyCode.ESCAPE) {
             workspace.closeDialog();
         } else if (keyCode == KeyCode.ENTER || keyCode == KeyCode.F12) {

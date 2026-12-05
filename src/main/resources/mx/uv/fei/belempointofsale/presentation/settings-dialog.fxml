@@ -62,6 +62,19 @@
         </HBox>
     </VBox>
     <Label fx:id="noteLabel" styleClass="dialog-note" wrapText="true" minHeight="-Infinity"/>
+    <VBox styleClass="settings-group">
+        <Label styleClass="dialog-subtitle" text="Respaldo · copia de seguridad de todo"/>
+        <Label styleClass="dialog-note" wrapText="true" minHeight="-Infinity"
+               text="Cada día se guarda sola una copia en esta computadora (se conservan 14). Guarda también una en una memoria USB, por si la computadora falla."/>
+        <Label fx:id="backupStatusLabel" styleClass="dialog-note, backup-status" wrapText="true"
+               minHeight="-Infinity"/>
+        <HBox styleClass="button-row">
+            <ActionButton label="Respaldar a USB" shortcut="U" icon="BOX" maxWidth="Infinity" HBox.hgrow="ALWAYS"
+                          onAction="#onExportBackupAction"/>
+            <ActionButton label="Restaurar un respaldo" shortcut="R" maxWidth="Infinity" HBox.hgrow="ALWAYS"
+                          onAction="#onRestoreBackupAction"/>
+        </HBox>
+    </VBox>
     <footer>
         <ActionButton label="Listo" shortcut="Esc" styleClass="primary" onAction="#onCloseAction"/>
     </footer>

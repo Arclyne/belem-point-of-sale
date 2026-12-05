@@ -28,8 +28,8 @@
                 <VBox styleClass="list-card" VBox.vgrow="ALWAYS">
                     <HBox styleClass="list-header">
                         <Label styleClass="header-number" text="#"/>
-                        <Label styleClass="header-photo"/>
                         <Label text="Artículo" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                        <Label styleClass="row-unit-price" text="Precio"/>
                         <Label styleClass="line-quantity-header" text="Cantidad"/>
                         <Label styleClass="line-amount" text="Importe"/>
                         <Label styleClass="header-button"/>
@@ -37,10 +37,7 @@
                     <StackPane VBox.vgrow="ALWAYS">
                         <ListView fx:id="linesListView"/>
                         <VBox fx:id="emptyStateVBox" styleClass="empty-state">
-                            <HBox fx:id="lastSaleHBox" styleClass="last-sale" maxWidth="-Infinity">
-                                <IconView icon="CHECK" size="20" styleClass="accent-icon"/>
-                                <Label fx:id="lastSaleLabel" styleClass="t16, semibold, ink2" wrapText="true"/>
-                            </HBox>
+                            <VBox fx:id="lastSaleVBox" styleClass="last-sale" maxWidth="-Infinity"/>
                             <HBox styleClass="empty-hint" maxWidth="-Infinity">
                                 <IconView fx:id="emptyIconView" icon="BARCODE" size="56" styleClass="muted-icon"/>
                                 <VBox>
@@ -51,6 +48,18 @@
                         </VBox>
                     </StackPane>
                 </VBox>
+                <HBox styleClass="shortcuts">
+                    <Label styleClass="keycap" text="6 *"/>
+                    <Label styleClass="t14, medium, ink2, legend" text="y escanea: lleva 6"/>
+                    <Label styleClass="keycap" text="6 * Enter"/>
+                    <Label styleClass="t14, medium, ink2, legend" text="deja 6"/>
+                    <Label styleClass="keycap" text="+ −"/>
+                    <Label styleClass="t14, medium, ink2, legend" text="uno más o menos"/>
+                    <Label styleClass="keycap" text="↑ ↓"/>
+                    <Label styleClass="t14, medium, ink2, legend" text="elegir"/>
+                    <Label styleClass="keycap" text="Ctrl Z"/>
+                    <Label styleClass="t14, medium, ink2, legend" text="regresa lo quitado"/>
+                </HBox>
                 <HBox styleClass="checkout-strip">
                     <VBox>
                         <Label fx:id="stripCountLabel" styleClass="t15, bold, ink2"/>
@@ -71,7 +80,8 @@
                 <OptionList fx:id="matchOptionList"/>
                 <VBox fx:id="noMatchVBox" styleClass="dropdown-empty">
                     <Label fx:id="noMatchLabel" styleClass="t17, semibold" wrapText="true"/>
-                    <ActionButton label="Dar de alta este producto" icon="PLUS" onAction="#onCreateFromNameAction"/>
+                    <ActionButton label="Dar de alta este producto" shortcut="F6" icon="PLUS"
+                                  onAction="#onCreateProductAction"/>
                 </VBox>
                 <HBox fx:id="dropdownFooterHBox" styleClass="dropdown-footer">
                     <Label styleClass="keycap" text="↑"/>
@@ -91,7 +101,15 @@
             <Label fx:id="totalLabel" styleClass="total-amount"/>
             <Label fx:id="countLabel" styleClass="t16, medium, ink2"/>
         </VBox>
-        <ActionButton fx:id="chargeActionButton" label="Cobrar" shortcut="F12" icon="CASH" iconSize="30"
+        <HBox fx:id="lastScannedHBox" styleClass="last-scanned">
+            <PhotoView fx:id="lastScannedPhotoView" size="56"/>
+            <VBox HBox.hgrow="ALWAYS">
+                <Label styleClass="t13, bold, ink2" text="ÚLTIMO"/>
+                <Label fx:id="lastScannedNameLabel" styleClass="t17, bold" wrapText="true"/>
+                <Label fx:id="lastScannedDetailLabel" styleClass="t15, mono, ink2"/>
+            </VBox>
+        </HBox>
+        <ActionButton fx:id="chargeActionButton" label="Cobrar" shortcut="F12 · Espacio" icon="CASH" iconSize="30"
                       styleClass="primary, charge-button" maxWidth="Infinity" onAction="#onChargeAction"/>
         <HBox styleClass="button-row, stacking">
             <ActionButton fx:id="removeActionButton" label="Quitar" shortcut="Supr" maxWidth="Infinity"
@@ -101,30 +119,5 @@
         </HBox>
         <ActionButton fx:id="houseActionButton" label="Para la casa" shortcut="F9" icon="BOX" styleClass="ghost"
                       maxWidth="Infinity" onAction="#onHouseUseAction"/>
-        <VBox fx:id="selectedPreviewVBox" styleClass="selected-preview">
-            <Label fx:id="selectedTitleLabel" styleClass="t15, bold, ink2"/>
-            <PhotoView fx:id="selectedPhotoView" size="160"/>
-            <Label fx:id="selectedNameLabel" styleClass="t16, bold" wrapText="true"/>
-        </VBox>
-        <Region VBox.vgrow="ALWAYS"/>
-        <VBox fx:id="shortcutsVBox" styleClass="shortcuts">
-            <Label styleClass="t15, bold, ink2" text="Atajos"/>
-            <HBox styleClass="shortcut">
-                <HBox styleClass="shortcut-keys"><Label styleClass="keycap" text="6 *"/></HBox>
-                <Label styleClass="t15, medium, ink2" text="y escanea: lleva 6"/>
-            </HBox>
-            <HBox styleClass="shortcut">
-                <HBox styleClass="shortcut-keys"><Label styleClass="keycap" text="+ / −"/></HBox>
-                <Label styleClass="t15, medium, ink2" text="cambia la cantidad"/>
-            </HBox>
-            <HBox styleClass="shortcut">
-                <HBox styleClass="shortcut-keys"><Label styleClass="keycap" text="↑ ↓"/></HBox>
-                <Label styleClass="t15, medium, ink2" text="elige un artículo"/>
-            </HBox>
-            <HBox styleClass="shortcut">
-                <HBox styleClass="shortcut-keys"><Label styleClass="keycap" text="Esc"/></HBox>
-                <Label styleClass="t15, medium, ink2" text="cierra o regresa"/>
-            </HBox>
-        </VBox>
     </VBox>
 </HBox>
