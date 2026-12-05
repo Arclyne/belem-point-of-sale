@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import mx.uv.fei.belempointofsale.presentation.control.ActionButton?>
+<?import mx.uv.fei.belempointofsale.presentation.control.DialogFrame?>
+
+<DialogFrame fx:id="dialogFrame" icon="UPLOAD" maxWidth="680" prefWidth="680" xmlns="http://javafx.com/javafx"
+             xmlns:fx="http://javafx.com/fxml"
+             fx:controller="mx.uv.fei.belempointofsale.presentation.products.ProductImportDialogController">
+    <footer>
+        <ActionButton label="Cerrar" shortcut="Esc" onAction="#onCloseAction"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <ActionButton fx:id="templateActionButton" label="Guardar plantilla" shortcut="F7" icon="DOWNLOAD"
+                      onAction="#onTemplateAction"/>
+        <ActionButton fx:id="chooseActionButton" label="Elegir archivo" shortcut="Enter" icon="UPLOAD"
+                      styleClass="primary" onAction="#onChooseAction"/>
+        <ActionButton fx:id="againActionButton" label="Importar otro archivo" shortcut="F7" icon="UPLOAD"
+                      onAction="#onChooseAction"/>
+        <ActionButton fx:id="doneActionButton" label="Listo" shortcut="Enter" styleClass="primary, wide"
+                      onAction="#onCloseAction"/>
+    </footer>
+</DialogFrame>

@@ -104,7 +104,7 @@ public final class ProductsSectionController implements SectionController {
     private static final String NO_LOW_STOCK_TITLE = "Ningún producto está por agotarse";
     private static final String NO_INACTIVE_TITLE = "No hay productos desactivados";
     private static final String NO_PRODUCTS_TITLE = "Todavía no hay productos";
-    private static final String NO_PRODUCTS_TEXT = "Da de alta el primero con F6";
+    private static final String NO_PRODUCTS_TEXT = "Da de alta el primero con F6 o importa tu lista de Excel con F8";
     private static final String NO_SELECTION = "Elige un producto de la lista para ver su ficha.";
     private static final String NO_BARCODE = "Sin código de barras";
     private static final String PRICE = "Precio";
@@ -129,6 +129,7 @@ public final class ProductsSectionController implements SectionController {
     private static final String CREATE_WITH_BARCODE = "Darlo de alta con este código";
     private static final String INVALID_BARCODE_TITLE = "El código leído no es válido";
     private static final String INVALID_BARCODE_TEXT = "Vuelve a escanearlo.";
+    private static final String IMPORTED_NOTE = "Se importaron %s";
     private static final String CREATED_NOTE = "Se dio de alta «%s»";
     private static final String UPDATED_NOTE = "Se guardaron los cambios de «%s»";
     private static final String DEACTIVATED_NOTE = "«%s» quedó desactivado";
@@ -246,6 +247,7 @@ public final class ProductsSectionController implements SectionController {
         switch (event.getCode()) {
             case F6 -> onNewProductAction();
             case F7 -> onReceivePurchaseAction();
+            case F8 -> onImportAction();
             case F9 -> adjustSelected();
             case TAB -> filterChoiceBar.chooseNext(event.isShiftDown() ? PREVIOUS : NEXT);
             case DOWN -> ListViews.move(productsListView, NEXT);
@@ -272,6 +274,24 @@ public final class ProductsSectionController implements SectionController {
         String supplierName = selectedProduct().filter(ProductDTO::isActive).map(ProductDTO::supplierName).orElse(NOTHING);
         Optional<PurchaseDialogController> purchaseDialog = workspace.openDialog(PurchaseDialogController.VIEW);
         purchaseDialog.ifPresent(dialog -> dialog.open(supplierName, this::onPurchaseSaved));
+    }
+
+    @FXML
+    private void onImportAction() {
+        Optional<ProductImportDialogController> importDialog =
+                workspace.openDialog(ProductImportDialogController.VIEW);
+        importDialog.ifPresent(dialog -> dialog.open(this::onProductsImported));
+    }
+
+    private void onProductsImported(int importedCount) {
+        if (importedCount > 0) {
+            loadProducts();
+            filterChoiceBar.select(FILTERS.indexOf(ProductFilter.ALL));
+            searchTextField.clear();
+            refresh(NO_PRODUCT);
+            showSavedNote(String.format(
+                    IMPORTED_NOTE, Formats.count(importedCount, PRODUCT_SINGULAR, PRODUCT_PLURAL)));
+        }
     }
 
     private void loadProducts() {

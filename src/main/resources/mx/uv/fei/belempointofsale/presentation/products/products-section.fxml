@@ -15,10 +15,14 @@
 <HBox styleClass="section-body" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
       fx:controller="mx.uv.fei.belempointofsale.presentation.products.ProductsSectionController">
     <VBox styleClass="section-main" HBox.hgrow="ALWAYS">
-        <HBox styleClass="search-field">
-            <IconView fx:id="searchIconView" icon="BARCODE" size="26"/>
-            <TextField fx:id="searchTextField" promptText="Busca por nombre o escanea el código"
-                       accessibleText="Buscar producto" HBox.hgrow="ALWAYS"/>
+        <HBox styleClass="search-row">
+            <HBox styleClass="search-field" HBox.hgrow="ALWAYS">
+                <IconView fx:id="searchIconView" icon="BARCODE" size="26"/>
+                <TextField fx:id="searchTextField" promptText="Busca por nombre o escanea el código"
+                           accessibleText="Buscar producto" HBox.hgrow="ALWAYS"/>
+            </HBox>
+            <ActionButton label="Importar" shortcut="F8" icon="UPLOAD" styleClass="collapsible"
+                          accessibleText="Importar productos desde Excel" onAction="#onImportAction"/>
         </HBox>
         <HBox styleClass="toolbar">
             <ChoiceBar fx:id="filterChoiceBar"/>
