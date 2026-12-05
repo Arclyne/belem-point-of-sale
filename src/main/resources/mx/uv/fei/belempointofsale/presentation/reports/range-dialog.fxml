@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import mx.uv.fei.belempointofsale.presentation.control.ActionButton?>
+<?import mx.uv.fei.belempointofsale.presentation.control.DialogFrame?>
+
+<DialogFrame title="Elegir fechas" icon="CALENDAR" maxWidth="520" prefWidth="520" xmlns="http://javafx.com/javafx"
+             xmlns:fx="http://javafx.com/fxml"
+             fx:controller="mx.uv.fei.belempointofsale.presentation.reports.RangeDialogController">
+    <HBox styleClass="calendar-header">
+        <ActionButton icon="ARROW_LEFT" shortcut="RePág" accessibleText="Mes anterior" styleClass="small"
+                      onAction="#onPreviousMonthAction"/>
+        <Label fx:id="monthLabel" styleClass="calendar-month" HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
+        <ActionButton fx:id="nextMonthButton" icon="ARROW_RIGHT" shortcut="AvPág" accessibleText="Mes siguiente"
+                      styleClass="small" onAction="#onNextMonthAction"/>
+    </HBox>
+    <GridPane fx:id="calendarGridPane" styleClass="calendar-grid">
+        <columnConstraints>
+            <ColumnConstraints percentWidth="14.28"/>
+            <ColumnConstraints percentWidth="14.28"/>
+            <ColumnConstraints percentWidth="14.28"/>
+            <ColumnConstraints percentWidth="14.28"/>
+            <ColumnConstraints percentWidth="14.28"/>
+            <ColumnConstraints percentWidth="14.28"/>
+            <ColumnConstraints percentWidth="14.28"/>
+        </columnConstraints>
+    </GridPane>
+    <Label fx:id="selectionLabel" styleClass="calendar-selection" wrapText="true" minHeight="-Infinity"/>
+    <HBox styleClass="calendar-hints">
+        <Label styleClass="keycap" text="← → ↑ ↓"/>
+        <Label styleClass="t14, medium, ink2" text="mueve"/>
+        <Label styleClass="keycap" text="Enter"/>
+        <Label styleClass="t14, medium, ink2" text="marca el día"/>
+    </HBox>
+    <footer>
+        <ActionButton label="Cancelar" shortcut="Esc" onAction="#onCancelAction"/>
+        <ActionButton label="Ver reporte" shortcut="F12" styleClass="primary, wide" onAction="#onApplyAction"/>
+    </footer>
+</DialogFrame>

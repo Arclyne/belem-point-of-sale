@@ -37,17 +37,10 @@ class ReportManagerTest {
     }
 
     @Test
-    void firstDay_ThisMonth_IsTheFirstOfTheMonth() {
-        LocalDate firstDay = ReportPeriod.THIS_MONTH.firstDay(TODAY);
+    void currentRange_Day_IsTheFixtureDay() {
+        ReportRange range = store.reportManager().currentRange(RangeStep.DAY);
 
-        assertEquals(TODAY.withDayOfMonth(1), firstDay);
-    }
-
-    @Test
-    void lastDay_Yesterday_IsTheDayBeforeToday() {
-        LocalDate lastDay = ReportPeriod.YESTERDAY.lastDay(TODAY);
-
-        assertEquals(TODAY.minusDays(1), lastDay);
+        assertEquals(new ReportRange(TODAY, TODAY, RangeStep.DAY), range);
     }
 
     @Test
@@ -55,7 +48,7 @@ class ReportManagerTest {
         sell(cola, 2, Payment.inCash(3600));
         sell(bread, 1, new Payment(0, "Juan"));
 
-        SalesReport report = store.reportManager().buildSalesReport(ReportPeriod.TODAY);
+        SalesReport report = store.reportManager().buildSalesReport(store.reportManager().currentRange(RangeStep.DAY));
 
         assertEquals(8800, report.soldCents());
         assertEquals(2000, report.profitCents());
@@ -68,7 +61,7 @@ class ReportManagerTest {
         sell(cola, 2, Payment.inCash(3600));
         store.clock().moveTo(StoreFixture.START.plusDays(1));
 
-        SalesReport report = store.reportManager().buildSalesReport(ReportPeriod.TODAY);
+        SalesReport report = store.reportManager().buildSalesReport(store.reportManager().currentRange(RangeStep.DAY));
 
         assertTrue(report.sales().isEmpty());
         assertEquals(0, report.averageSaleCents());
@@ -78,7 +71,7 @@ class ReportManagerTest {
     void buckets_SingleDay_HasOneBucketPerHourWithTheSaleInItsHour() throws OperationFailedException {
         sell(cola, 2, Payment.inCash(3600));
 
-        List<SalesBucket> buckets = store.reportManager().buildSalesReport(ReportPeriod.TODAY).buckets();
+        List<SalesBucket> buckets = store.reportManager().buildSalesReport(store.reportManager().currentRange(RangeStep.DAY)).buckets();
 
         SalesBucket nineOClock = buckets.stream()
                 .filter(bucket -> bucket.start().getHour() == StoreFixture.START.getHour())
@@ -89,10 +82,24 @@ class ReportManagerTest {
     }
 
     @Test
-    void buckets_LastSevenDays_HasOneBucketPerDay() throws OperationFailedException {
-        List<SalesBucket> buckets = store.reportManager().buildSalesReport(ReportPeriod.LAST_SEVEN_DAYS).buckets();
+    void buckets_SevenDayRange_HasOneBucketPerDay() throws OperationFailedException {
+        ReportRange lastSevenDays = ReportRange.between(TODAY.minusDays(6), TODAY);
+
+        List<SalesBucket> buckets = store.reportManager().buildSalesReport(lastSevenDays).buckets();
 
         assertEquals(7, buckets.size());
+    }
+
+    @Test
+    void buckets_HalfYearRange_HasOneBucketPerMonth() throws OperationFailedException {
+        sell(cola, 2, Payment.inCash(3600));
+        ReportRange halfYear = ReportRange.between(TODAY.minusMonths(5).withDayOfMonth(1), TODAY);
+
+        SalesReport report = store.reportManager().buildSalesReport(halfYear);
+
+        assertEquals(BucketSize.MONTH, report.bucketSize());
+        assertEquals(6, report.buckets().size());
+        assertEquals(3600, report.buckets().getLast().cents());
     }
 
     @Test
@@ -101,7 +108,7 @@ class ReportManagerTest {
         sell(bread, 1, Payment.inCash(5200));
         sell(cola, 1, Payment.inCash(1800));
 
-        List<TopProduct> topProducts = store.reportManager().buildSalesReport(ReportPeriod.TODAY).topProducts();
+        List<TopProduct> topProducts = store.reportManager().buildSalesReport(store.reportManager().currentRange(RangeStep.DAY)).topProducts();
 
         assertEquals("Coca-Cola 600 ml", topProducts.getFirst().name());
         assertEquals(3_000, topProducts.getFirst().quantityMilli());

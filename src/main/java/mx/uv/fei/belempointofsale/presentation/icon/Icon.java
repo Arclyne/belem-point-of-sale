@@ -36,7 +36,9 @@ public enum Icon {
     USER("M8 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0M4 21c1-4 4.2-6 8-6s7 2 8 6"),
     ARROW_RIGHT("M4 12h15M13 6l6 6-6 6"),
     ARROW_LEFT("M20 12H5M11 6l-6 6 6 6"),
-    CLOCK("M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M12 7v5l3 2");
+    CLOCK("M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M12 7v5l3 2"),
+    CALENDAR("M5 5.5h14a2 2 0 0 1 2 2v11.5a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-11.5a2 2 0 0 1 2 -2z"
+            + "M3 10h18M8 3v5M16 3v5");
 
     private final String pathData;
 

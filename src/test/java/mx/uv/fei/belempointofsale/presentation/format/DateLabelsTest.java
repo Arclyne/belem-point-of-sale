@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.YearMonth;
 
 import org.junit.jupiter.api.Test;
 
@@ -91,5 +92,40 @@ class DateLabelsTest {
         String label = DateLabels.weekday(sunday);
 
         assertEquals("Dom", label);
+    }
+
+    @Test
+    void range_SameMonth_ShowsTheMonthOnce() {
+        String label = DateLabels.range(LocalDate.of(2026, 11, 9), LocalDate.of(2026, 11, 15), TODAY);
+
+        assertEquals("9 – 15 nov", label);
+    }
+
+    @Test
+    void range_TwoMonths_ShowsBothMonths() {
+        String label = DateLabels.range(LocalDate.of(2026, 10, 28), LocalDate.of(2026, 11, 3), TODAY);
+
+        assertEquals("28 oct – 3 nov", label);
+    }
+
+    @Test
+    void range_TwoYears_AddsBothYears() {
+        String label = DateLabels.range(LocalDate.of(2025, 12, 28), LocalDate.of(2026, 1, 3), TODAY);
+
+        assertEquals("28 dic 2025 – 3 ene 2026", label);
+    }
+
+    @Test
+    void range_SingleDay_ShowsTheDay() {
+        String label = DateLabels.range(TODAY, TODAY, TODAY);
+
+        assertEquals("Hoy", label);
+    }
+
+    @Test
+    void monthTitle_November_ReturnsNameAndYear() {
+        String title = DateLabels.monthTitle(YearMonth.of(2026, 11));
+
+        assertEquals("Noviembre 2026", title);
     }
 }

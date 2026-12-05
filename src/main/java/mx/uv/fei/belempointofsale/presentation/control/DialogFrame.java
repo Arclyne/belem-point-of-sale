@@ -28,7 +28,7 @@ public final class DialogFrame extends VBox {
     private final Label titleLabel = new Label();
     private final VBox body = new VBox();
     private final HBox footer = new HBox();
-    private final ScrollPane scrollPane = new ScrollPane(body);
+    private final ScrollPane scrollPane = new ContentFittingScrollPane(body);
     private Icon icon;
 
     public DialogFrame() {

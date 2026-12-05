@@ -667,11 +667,27 @@
 .action-button.ghost .action-button-label { -fx-text-fill: -color-accent-dark; }
 .action-button.ghost .icon-shape { -fx-stroke: -color-accent-dark; }
 
-.action-button:disabled .action-button-label { -fx-text-fill: -color-muted; }
-.action-button:disabled .icon-shape { -fx-stroke: -color-muted; }
+.action-button:disabled .action-button-label,
+.action-button.primary:disabled .action-button-label,
+.action-button.danger:disabled .action-button-label,
+.action-button.ghost:disabled .action-button-label {
+    -fx-text-fill: -color-muted;
+}
 
-.action-button:disabled .keycap {
+.action-button:disabled .icon-shape,
+.action-button.primary:disabled .icon-shape,
+.action-button.ghost:disabled .icon-shape {
+    -fx-stroke: -color-muted;
+}
+
+.action-button:disabled .icon-view {
+    -fx-opacity: 0.4;
+}
+
+.action-button:disabled .keycap,
+.action-button.primary:disabled .keycap {
     -fx-background-color: -color-line, -color-line-soft;
+    -fx-background-insets: 0, 1 1 2 1;
     -fx-text-fill: -color-muted;
 }
 
@@ -698,6 +714,11 @@
     -fx-background-insets: 0, 1.5;
     -fx-background-radius: 8, 6.5;
     -fx-cursor: hand;
+}
+
+.icon-button {
+    -fx-pref-width: 38;
+    -fx-alignment: center;
 }
 
 .icon-button .icon-shape {
@@ -1666,4 +1687,137 @@
 
 .strip .product-form-grid .form-caption {
     -fx-font-size: 15px;
+}
+
+.range-nav {
+    -fx-spacing: 8;
+    -fx-alignment: center-right;
+}
+
+.action-button.range-step {
+    -fx-min-width: 46;
+    -fx-pref-width: 46;
+    -fx-min-height: 46;
+    -fx-pref-height: 46;
+    -fx-padding: 0;
+}
+
+.period-bar {
+    -fx-spacing: 18;
+}
+
+.range-text {
+    -fx-min-width: 210;
+    -fx-pref-width: 210;
+    -fx-alignment: center;
+}
+
+.range-name {
+    -fx-font-family: "Atkinson Hyperlegible Next";
+    -fx-font-weight: bold;
+    -fx-font-size: 18px;
+}
+
+.range-detail {
+    -fx-font-family: "Atkinson Hyperlegible Next Medium";
+    -fx-font-size: 14px;
+    -fx-text-fill: -color-ink-secondary;
+}
+
+.calendar-header {
+    -fx-spacing: 12;
+    -fx-alignment: center;
+}
+
+.calendar-month {
+    -fx-alignment: center;
+    -fx-font-family: "Atkinson Hyperlegible Next";
+    -fx-font-weight: bold;
+    -fx-font-size: 20px;
+}
+
+.calendar-grid {
+    -fx-hgap: 4;
+    -fx-vgap: 4;
+}
+
+.calendar-weekday {
+    -fx-alignment: center;
+    -fx-padding: 0 0 4 0;
+    -fx-font-family: "Atkinson Hyperlegible Next SemiBold";
+    -fx-font-size: 14px;
+    -fx-text-fill: -color-ink-secondary;
+}
+
+.calendar-day {
+    -fx-min-height: 44;
+    -fx-pref-height: 44;
+    -fx-alignment: center;
+    -fx-background-color: transparent;
+    -fx-background-radius: 8;
+    -fx-border-color: transparent;
+    -fx-border-width: 2.5;
+    -fx-border-radius: 8;
+    -fx-text-fill: -color-ink;
+    -fx-font-family: "Atkinson Hyperlegible Mono SemiBold";
+    -fx-font-size: 17px;
+    -fx-cursor: hand;
+}
+
+.calendar-day:hover {
+    -fx-background-color: -color-background;
+}
+
+.calendar-day:today {
+    -fx-underline: true;
+    -fx-font-family: "Atkinson Hyperlegible Mono";
+    -fx-font-weight: bold;
+}
+
+.calendar-day:in-range {
+    -fx-background-color: -color-accent-soft;
+    -fx-text-fill: -color-accent-dark;
+}
+
+.calendar-day:range-edge {
+    -fx-background-color: -color-accent;
+    -fx-text-fill: -color-on-accent;
+}
+
+.calendar-day:cursor {
+    -fx-border-color: -color-ink;
+}
+
+.calendar-day:disabled {
+    -fx-opacity: 0.35;
+}
+
+.calendar-selection {
+    -fx-font-family: "Atkinson Hyperlegible Next SemiBold";
+    -fx-font-size: 17px;
+}
+
+.calendar-hints {
+    -fx-spacing: 8;
+    -fx-alignment: center-left;
+}
+
+.root.dark-theme .scroll-bar,
+.root.dark-theme .scroll-bar .track,
+.root.dark-theme .scroll-bar .track-background,
+.root.dark-theme .scroll-bar .increment-button,
+.root.dark-theme .scroll-bar .decrement-button,
+.root.dark-theme .scroll-pane > .corner {
+    -fx-background-color: transparent;
+}
+
+.root.dark-theme .scroll-bar .thumb {
+    -fx-background-color: -color-line;
+    -fx-background-insets: 2;
+    -fx-background-radius: 6;
+}
+
+.root.dark-theme .scroll-bar .increment-arrow,
+.root.dark-theme .scroll-bar .decrement-arrow {
+    -fx-background-color: -color-muted;
 }

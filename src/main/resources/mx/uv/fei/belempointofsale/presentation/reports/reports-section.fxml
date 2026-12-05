@@ -3,16 +3,26 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import mx.uv.fei.belempointofsale.presentation.control.ActionButton?>
 <?import mx.uv.fei.belempointofsale.presentation.control.ChoiceBar?>
 
 <VBox styleClass="section-main, spaced" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
       fx:controller="mx.uv.fei.belempointofsale.presentation.reports.ReportsSectionController">
     <ChoiceBar fx:id="tabChoiceBar" styleClass="report-tabs"/>
-    <HBox fx:id="periodHBox" styleClass="toolbar, flush">
+    <HBox fx:id="periodHBox" styleClass="toolbar, flush, period-bar">
         <ChoiceBar fx:id="periodChoiceBar"/>
-        <Label styleClass="keycap, toolbar-hint" text="←"/>
-        <Label styleClass="keycap, toolbar-hint" text="→"/>
-        <Label styleClass="t15, medium, ink2, toolbar-hint" text="cambia"/>
+        <HBox styleClass="range-nav">
+            <ActionButton fx:id="previousRangeButton" icon="ARROW_LEFT" accessibleText="Periodo anterior"
+                          styleClass="range-step" onAction="#onPreviousRangeAction"/>
+            <VBox styleClass="range-text">
+                <Label fx:id="rangeNameLabel" styleClass="range-name"/>
+                <Label fx:id="rangeDetailLabel" styleClass="range-detail"/>
+            </VBox>
+            <ActionButton fx:id="nextRangeButton" icon="ARROW_RIGHT" accessibleText="Periodo siguiente"
+                          styleClass="range-step" onAction="#onNextRangeAction"/>
+        </HBox>
+        <ActionButton fx:id="todayButton" label="Volver a hoy" shortcut="Inicio" styleClass="small"
+                      onAction="#onTodayAction"/>
     </HBox>
     <Label fx:id="currentStateLabel" styleClass="t16, medium, ink2" wrapText="true"
            text="Este reporte muestra cómo está todo ahora; no depende de las fechas."/>

@@ -75,7 +75,9 @@ import mx.uv.fei.belempointofsale.logic.amount.Amounts;
 import mx.uv.fei.belempointofsale.logic.customer.CustomerManager;
 import mx.uv.fei.belempointofsale.logic.product.ProductFilter;
 import mx.uv.fei.belempointofsale.logic.product.ProductSearch;
-import mx.uv.fei.belempointofsale.logic.report.ReportPeriod;
+import mx.uv.fei.belempointofsale.logic.report.BucketSize;
+import mx.uv.fei.belempointofsale.logic.report.RangeStep;
+import mx.uv.fei.belempointofsale.logic.report.ReportRange;
 import mx.uv.fei.belempointofsale.logic.report.SalesBucket;
 import mx.uv.fei.belempointofsale.logic.report.SalesReport;
 import mx.uv.fei.belempointofsale.logic.report.TopProduct;
@@ -83,6 +85,7 @@ import mx.uv.fei.belempointofsale.logic.sale.SaleFigures;
 import mx.uv.fei.belempointofsale.presentation.Managers;
 import mx.uv.fei.belempointofsale.presentation.SectionController;
 import mx.uv.fei.belempointofsale.presentation.Workspace;
+import mx.uv.fei.belempointofsale.presentation.control.ActionButton;
 import mx.uv.fei.belempointofsale.presentation.control.ChoiceBar;
 import mx.uv.fei.belempointofsale.presentation.control.ListViews;
 import mx.uv.fei.belempointofsale.presentation.control.Nodes;
@@ -104,9 +107,11 @@ public final class ReportsSectionController implements SectionController {
             List.of(KeyCode.DIGIT1, KeyCode.DIGIT2, KeyCode.DIGIT3, KeyCode.DIGIT4, KeyCode.DIGIT5);
     private static final List<KeyCode> TAB_KEYPAD_KEYS =
             List.of(KeyCode.NUMPAD1, KeyCode.NUMPAD2, KeyCode.NUMPAD3, KeyCode.NUMPAD4, KeyCode.NUMPAD5);
-    private static final List<String> PERIOD_TITLES = List.of("Hoy", "Ayer", "Últimos 7 días", "Este mes");
-    private static final List<ReportPeriod> PERIODS = List.of(
-            ReportPeriod.TODAY, ReportPeriod.YESTERDAY, ReportPeriod.LAST_SEVEN_DAYS, ReportPeriod.THIS_MONTH);
+    private static final List<String> STEP_TITLES = List.of("Día", "Semana", "Mes", "Rango…");
+    private static final List<RangeStep> STEPS =
+            List.of(RangeStep.DAY, RangeStep.WEEK, RangeStep.MONTH, RangeStep.SPAN);
+    private static final int RANGE_CHOICE = STEPS.indexOf(RangeStep.SPAN);
+    private static final long MAX_WEEKDAY_BARS = 7;
     private static final int SUMMARY_TAB = 0;
     private static final int TOP_PRODUCTS_TAB = 1;
     private static final int SALES_TAB = 2;
@@ -151,6 +156,7 @@ public final class ReportsSectionController implements SectionController {
     private static final String OF_SOLD = "de lo vendido";
     private static final String SOLD_BY_HOUR = "Vendido por hora";
     private static final String SOLD_BY_DAY = "Vendido por día";
+    private static final String SOLD_BY_MONTH = "Vendido por mes";
     private static final String HOUSE_USE = "Para la casa: ";
     private static final String HOUSE_USE_COST = "%s a costo, %s. No cuenta como venta ni como ganancia.";
     private static final String NO_HOUSE_USE = "nada en estas fechas.";
@@ -180,6 +186,7 @@ public final class ReportsSectionController implements SectionController {
     private final Managers managers;
     private final Workspace workspace;
     private Optional<ListView<SaleDTO>> salesListView = Optional.empty();
+    private Optional<ReportRange> shownRange = Optional.empty();
 
     @FXML
     private ChoiceBar tabChoiceBar;
@@ -187,6 +194,16 @@ public final class ReportsSectionController implements SectionController {
     private HBox periodHBox;
     @FXML
     private ChoiceBar periodChoiceBar;
+    @FXML
+    private ActionButton previousRangeButton;
+    @FXML
+    private ActionButton nextRangeButton;
+    @FXML
+    private Label rangeNameLabel;
+    @FXML
+    private Label rangeDetailLabel;
+    @FXML
+    private ActionButton todayButton;
     @FXML
     private Label currentStateLabel;
     @FXML
@@ -202,8 +219,8 @@ public final class ReportsSectionController implements SectionController {
         tabChoiceBar.setOptions(TAB_TITLES);
         tabChoiceBar.setShortcuts(TAB_SHORTCUTS);
         tabChoiceBar.setOnChoice(_ -> showReport());
-        periodChoiceBar.setOptions(PERIOD_TITLES);
-        periodChoiceBar.setOnChoice(_ -> showReport());
+        periodChoiceBar.setOptions(STEP_TITLES);
+        periodChoiceBar.setOnChoice(this::choosePeriod);
     }
 
     @Override
@@ -221,9 +238,11 @@ public final class ReportsSectionController implements SectionController {
         } else if (TAB_KEYPAD_KEYS.contains(keyCode)) {
             tabChoiceBar.choose(TAB_KEYPAD_KEYS.indexOf(keyCode));
         } else if (isPeriodReport && keyCode == KeyCode.RIGHT) {
-            periodChoiceBar.choose(periodChoiceBar.selectedIndex() + NEXT);
+            onNextRangeAction();
         } else if (isPeriodReport && keyCode == KeyCode.LEFT) {
-            periodChoiceBar.choose(periodChoiceBar.selectedIndex() + PREVIOUS);
+            onPreviousRangeAction();
+        } else if (isPeriodReport && keyCode == KeyCode.HOME) {
+            onTodayAction();
         } else if (keyCode == KeyCode.DOWN) {
             salesListView.ifPresent(listView -> ListViews.move(listView, NEXT));
         } else if (keyCode == KeyCode.UP) {
@@ -238,17 +257,68 @@ public final class ReportsSectionController implements SectionController {
         }
     }
 
+    @FXML
+    private void onPreviousRangeAction() {
+        showRange(currentRange().previous());
+    }
+
+    @FXML
+    private void onNextRangeAction() {
+        showRange(currentRange().next(workspace.today()));
+    }
+
+    @FXML
+    private void onTodayAction() {
+        showRange(currentRange().movedToToday(workspace.today()));
+    }
+
+    private void choosePeriod(int choiceIndex) {
+        if (choiceIndex == RANGE_CHOICE) {
+            selectChoiceOf(currentRange());
+            Optional<RangeDialogController> rangeDialog = workspace.openDialog(RangeDialogController.VIEW);
+            rangeDialog.ifPresent(dialog -> dialog.open(currentRange(), this::showRange));
+        } else {
+            showRange(ReportRange.current(STEPS.get(choiceIndex), workspace.today()));
+        }
+    }
+
+    private void showRange(ReportRange range) {
+        shownRange = Optional.of(range);
+        showReport();
+    }
+
+    private ReportRange currentRange() {
+        return shownRange.orElseGet(() -> ReportRange.current(RangeStep.DAY, workspace.today()));
+    }
+
+    private void selectChoiceOf(ReportRange range) {
+        periodChoiceBar.select(STEPS.indexOf(range.step()));
+    }
+
+    private void refreshRangeNavigation() {
+        ReportRange range = currentRange();
+        LocalDate today = workspace.today();
+        selectChoiceOf(range);
+        String rangeDetail = RangeTexts.detail(range, today);
+        rangeNameLabel.setText(RangeTexts.name(range, today));
+        rangeDetailLabel.setText(rangeDetail);
+        Nodes.setShown(rangeDetailLabel, !rangeDetail.isEmpty());
+        nextRangeButton.setDisable(!range.canMoveForward(today));
+        Nodes.setShown(todayButton, !range.contains(today));
+    }
+
     private void showReport() {
         int tab = tabChoiceBar.selectedIndex();
         boolean isPeriodReport = tab <= SALES_TAB;
         int selectedSaleRow = salesListView.map(listView -> listView.getSelectionModel().getSelectedIndex()).orElse(0);
         Nodes.setShown(periodHBox, isPeriodReport);
+        refreshRangeNavigation();
         Nodes.setShown(currentStateLabel, !isPeriodReport);
         salesListView = Optional.empty();
         try {
             List<Node> content;
             if (isPeriodReport) {
-                SalesReport report = managers.reports().buildSalesReport(PERIODS.get(periodChoiceBar.selectedIndex()));
+                SalesReport report = managers.reports().buildSalesReport(currentRange());
                 content = buildSalesContent(tab, report, selectedSaleRow);
             } else if (tab == LOW_STOCK_TAB) {
                 content = buildLowStock(managers.products().listProducts());
@@ -317,7 +387,7 @@ public final class ReportsSectionController implements SectionController {
         List<SalesBucket> buckets = report.buckets();
         long highestCents = buckets.stream().mapToLong(SalesBucket::cents).max().orElse(0);
         boolean hasLabelOnEveryBar = buckets.size() <= MAX_LABELED_BARS;
-        boolean isHourly = report.period().isSingleDay();
+        BucketSize bucketSize = report.bucketSize();
         HBox bars = Nodes.row(CHART_BARS);
         for (SalesBucket bucket : buckets) {
             boolean isHighest = bucket.cents() == highestCents && highestCents > 0;
@@ -337,20 +407,33 @@ public final class ReportsSectionController implements SectionController {
                     Nodes.label(bucketLabel(bucket, report), T13, SEMIBOLD, INK2, CHART_LABEL))));
         }
         return Nodes.column(
-                REPORT_CARD, Nodes.label(isHourly ? SOLD_BY_HOUR : SOLD_BY_DAY, T15, BOLD, INK2), bars);
+                REPORT_CARD, Nodes.label(chartTitle(bucketSize), T15, BOLD, INK2), bars);
     }
 
     private String bucketLabel(SalesBucket bucket, SalesReport report) {
         String label;
         LocalDate day = bucket.start().toLocalDate();
-        if (report.period().isSingleDay()) {
+        BucketSize bucketSize = report.bucketSize();
+        if (bucketSize == BucketSize.HOUR) {
             label = String.valueOf(bucket.start().getHour());
-        } else if (report.period() == ReportPeriod.THIS_MONTH) {
-            label = String.valueOf(day.getDayOfMonth());
-        } else {
+        } else if (bucketSize == BucketSize.MONTH) {
+            label = DateLabels.shortMonth(day);
+        } else if (report.range().dayCount() <= MAX_WEEKDAY_BARS) {
             label = DateLabels.weekday(day);
+        } else {
+            label = String.valueOf(day.getDayOfMonth());
         }
         return label;
+    }
+
+    private String chartTitle(BucketSize bucketSize) {
+        String title;
+        switch (bucketSize) {
+            case HOUR -> title = SOLD_BY_HOUR;
+            case DAY -> title = SOLD_BY_DAY;
+            default -> title = SOLD_BY_MONTH;
+        }
+        return title;
     }
 
     private List<Node> buildTopProducts(List<TopProduct> topProducts) {
@@ -389,7 +472,7 @@ public final class ReportsSectionController implements SectionController {
     }
 
     private List<Node> buildSales(SalesReport report, int selectedRow) {
-        boolean isMultiDay = !report.period().isSingleDay();
+        boolean isMultiDay = !report.range().isSingleDay();
         ListView<SaleDTO> listView = new ListView<>();
         ListViews.install(listView, (sale, state) -> buildSaleRow(sale, state, isMultiDay));
         ListViews.show(listView, report.sales().stream().limit(MAX_SHOWN_SALES).toList(), selectedRow);

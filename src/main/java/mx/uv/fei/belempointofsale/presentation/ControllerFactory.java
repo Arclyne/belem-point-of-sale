@@ -22,6 +22,7 @@ import mx.uv.fei.belempointofsale.presentation.products.ProductFormDialogControl
 import mx.uv.fei.belempointofsale.presentation.products.ProductsSectionController;
 import mx.uv.fei.belempointofsale.presentation.products.PurchaseDialogController;
 import mx.uv.fei.belempointofsale.presentation.products.StockCountDialogController;
+import mx.uv.fei.belempointofsale.presentation.reports.RangeDialogController;
 import mx.uv.fei.belempointofsale.presentation.reports.ReportsSectionController;
 import mx.uv.fei.belempointofsale.presentation.reports.ReturnDialogController;
 import mx.uv.fei.belempointofsale.presentation.reports.SaleDetailDialogController;
@@ -56,6 +57,7 @@ public final class ControllerFactory implements Callback<Class<?>, Object> {
         register(ReportsSectionController.class, () -> new ReportsSectionController(managers, workspace));
         register(SaleDetailDialogController.class, () -> new SaleDetailDialogController(managers, workspace));
         register(ReturnDialogController.class, () -> new ReturnDialogController(managers, workspace));
+        register(RangeDialogController.class, () -> new RangeDialogController(workspace));
     }
 
     public ViewLoader viewLoader() {

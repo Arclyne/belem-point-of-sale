@@ -2,7 +2,6 @@ package mx.uv.fei.belempointofsale.logic.report;
 
 import java.time.Clock;
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 
 import mx.uv.fei.belempointofsale.dataaccess.DataAccessException;
 import mx.uv.fei.belempointofsale.dataaccess.sale.HouseUseDAO;
@@ -12,7 +11,6 @@ import mx.uv.fei.belempointofsale.logic.OperationFailedException;
 
 public final class ReportManager {
 
-    private static final int ONE_DAY = 1;
     private static final String REPORT_FAILED_MESSAGE = "Could not build the sales report";
 
     private final SaleDAO saleDAO;
@@ -25,17 +23,21 @@ public final class ReportManager {
         this.clock = clock;
     }
 
-    public SalesReport buildSalesReport(ReportPeriod period) throws OperationFailedException {
-        LocalDate today = LocalDate.now(clock);
-        LocalDateTime fromInclusive = period.firstDay(today).atStartOfDay();
-        LocalDateTime toExclusive = period.lastDay(today).plusDays(ONE_DAY).atStartOfDay();
+    public LocalDate today() {
+        return LocalDate.now(clock);
+    }
+
+    public ReportRange currentRange(RangeStep step) {
+        return ReportRange.current(step, today());
+    }
+
+    public SalesReport buildSalesReport(ReportRange range) throws OperationFailedException {
         SalesReport report;
         try {
             report = new SalesReport(
-                    period,
-                    today,
-                    saleDAO.findBetween(fromInclusive, toExclusive),
-                    houseUseDAO.summarizeBetween(fromInclusive, toExclusive));
+                    range,
+                    saleDAO.findBetween(range.startInclusive(), range.endExclusive()),
+                    houseUseDAO.summarizeBetween(range.startInclusive(), range.endExclusive()));
         } catch (DataAccessException e) {
             throw new OperationFailedException(REPORT_FAILED_MESSAGE, e);
         }

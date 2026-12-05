@@ -15,6 +15,8 @@ public final class Styles {
     public static final String BOX_OK_CENTERED = "box-ok centered";
     public static final String BOX_WARNING = "box-warning";
     public static final String BUTTON_ROW = "button-row";
+    public static final String CALENDAR_DAY = "calendar-day";
+    public static final String CALENDAR_WEEKDAY = "calendar-weekday";
     public static final String CASH_LINE = "cash-line";
     public static final String CELL_INPUT = "cell-input";
     public static final String CENTERED_LINE = "centered-line";
