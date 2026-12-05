@@ -19,6 +19,7 @@ import mx.uv.fei.belempointofsale.dataaccess.SqliteConnectionProvider;
 import mx.uv.fei.belempointofsale.dataaccess.cash.SqliteCashDAO;
 import mx.uv.fei.belempointofsale.dataaccess.customer.SqliteCustomerDAO;
 import mx.uv.fei.belempointofsale.dataaccess.image.FileProductImageStore;
+import mx.uv.fei.belempointofsale.dataaccess.product.ProductDAO;
 import mx.uv.fei.belempointofsale.dataaccess.product.SqliteProductDAO;
 import mx.uv.fei.belempointofsale.dataaccess.product.SqlitePurchaseDAO;
 import mx.uv.fei.belempointofsale.dataaccess.product.SqliteSupplierDAO;
@@ -29,10 +30,13 @@ import mx.uv.fei.belempointofsale.dataaccess.sale.SqliteOpenSaleDAO;
 import mx.uv.fei.belempointofsale.dataaccess.sale.SqliteSaleDAO;
 import mx.uv.fei.belempointofsale.dataaccess.schema.SchemaInitializer;
 import mx.uv.fei.belempointofsale.dataaccess.setting.SqliteSettingDAO;
+import mx.uv.fei.belempointofsale.dataaccess.spreadsheet.XlsxSpreadsheetReader;
+import mx.uv.fei.belempointofsale.dataaccess.spreadsheet.XlsxSpreadsheetWriter;
 import mx.uv.fei.belempointofsale.logic.cash.CashManager;
 import mx.uv.fei.belempointofsale.logic.customer.CustomerManager;
 import mx.uv.fei.belempointofsale.logic.product.ProductManager;
 import mx.uv.fei.belempointofsale.logic.product.PurchaseManager;
+import mx.uv.fei.belempointofsale.logic.productimport.ProductImportManager;
 import mx.uv.fei.belempointofsale.logic.report.ReportManager;
 import mx.uv.fei.belempointofsale.logic.sale.HouseUseManager;
 import mx.uv.fei.belempointofsale.logic.sale.ReturnManager;
@@ -85,12 +89,14 @@ public final class PointOfSaleApplication extends Application {
         Clock clock = Clock.systemDefaultZone();
         SaleDAO saleDAO = new SqliteSaleDAO(connectionProvider);
         HouseUseDAO houseUseDAO = new SqliteHouseUseDAO(connectionProvider);
+        ProductDAO productDAO = new SqliteProductDAO(connectionProvider);
         Managers managers = new Managers(
                 new DisplaySettingsManager(new SqliteSettingDAO(connectionProvider)),
                 new ProductManager(
-                        new SqliteProductDAO(connectionProvider),
+                        productDAO,
                         new FileProductImageStore(paths.imagesDirectory()),
                         clock),
+                new ProductImportManager(new XlsxSpreadsheetReader(), new XlsxSpreadsheetWriter(), productDAO),
                 new PurchaseManager(
                         new SqlitePurchaseDAO(connectionProvider), new SqliteSupplierDAO(connectionProvider), clock),
                 new CustomerManager(new SqliteCustomerDAO(connectionProvider), clock),

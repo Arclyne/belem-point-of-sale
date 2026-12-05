@@ -17,6 +17,8 @@ public interface ProductDAO {
 
     long insert(ProductDraft draft) throws DataAccessException;
 
+    List<Long> insertAll(List<ProductDraft> drafts) throws DataAccessException;
+
     void update(long productId, ProductDraft draft) throws DataAccessException;
 
     void setActive(long productId, boolean isActive) throws DataAccessException;

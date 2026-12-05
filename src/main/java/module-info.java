@@ -3,6 +3,7 @@ module mx.uv.fei.belempointofsale {
     requires javafx.fxml;
     requires java.sql;
     requires java.desktop;
+    requires java.xml;
     requires org.slf4j;
 
     opens mx.uv.fei.belempointofsale.presentation to javafx.fxml;

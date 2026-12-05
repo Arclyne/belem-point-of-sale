@@ -11,7 +11,7 @@ public enum Section {
     CHECKOUT("Cobrar", KeyCode.F1, Icon.CART),
     PRODUCTS("Productos", KeyCode.F2, Icon.BOX),
     CREDIT("Fiado", KeyCode.F3, Icon.USERS),
-    CASH("Caja", KeyCode.F4, Icon.CASH),
+    CASH("Caja", KeyCode.F4, Icon.WALLET),
     REPORTS("Reportes", KeyCode.F5, Icon.CHART);
 
     private static final String VIEW_NAME_PATTERN = "%1$s/%1$s-section.fxml";

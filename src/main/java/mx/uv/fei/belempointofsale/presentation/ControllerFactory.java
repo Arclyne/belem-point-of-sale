@@ -19,6 +19,7 @@ import mx.uv.fei.belempointofsale.presentation.credit.CustomerPaymentDialogContr
 import mx.uv.fei.belempointofsale.presentation.dialog.ConfirmDialogController;
 import mx.uv.fei.belempointofsale.presentation.dialog.MessageDialogController;
 import mx.uv.fei.belempointofsale.presentation.products.ProductFormDialogController;
+import mx.uv.fei.belempointofsale.presentation.products.ProductImportDialogController;
 import mx.uv.fei.belempointofsale.presentation.products.ProductsSectionController;
 import mx.uv.fei.belempointofsale.presentation.products.PurchaseDialogController;
 import mx.uv.fei.belempointofsale.presentation.products.StockCountDialogController;
@@ -43,6 +44,7 @@ public final class ControllerFactory implements Callback<Class<?>, Object> {
         register(MessageDialogController.class, () -> new MessageDialogController(workspace));
         register(ProductsSectionController.class, () -> new ProductsSectionController(managers, workspace));
         register(ProductFormDialogController.class, () -> new ProductFormDialogController(managers, workspace));
+        register(ProductImportDialogController.class, () -> new ProductImportDialogController(managers, workspace));
         register(StockCountDialogController.class, () -> new StockCountDialogController(managers, workspace));
         register(PurchaseDialogController.class, () -> new PurchaseDialogController(managers, workspace));
         register(CheckoutSectionController.class, () -> new CheckoutSectionController(managers, workspace));

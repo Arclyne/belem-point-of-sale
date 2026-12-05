@@ -1821,3 +1821,34 @@
 .root.dark-theme .scroll-bar .decrement-arrow {
     -fx-background-color: -color-muted;
 }
+
+.search-row {
+    -fx-spacing: 12;
+    -fx-alignment: center-left;
+}
+
+.search-row > .action-button {
+    -fx-min-height: 64;
+    -fx-pref-height: 64;
+}
+
+.import-list {
+    -fx-spacing: 8;
+}
+
+.import-rejected {
+    -fx-spacing: 3;
+    -fx-padding: 10 14;
+    -fx-background-color: -color-danger-soft;
+    -fx-background-radius: 10;
+}
+
+.selected-preview {
+    -fx-spacing: 8;
+    -fx-alignment: center;
+    -fx-padding: 8 0 0 0;
+}
+
+.selected-preview .label {
+    -fx-text-alignment: center;
+}

@@ -24,6 +24,11 @@ public final class Workspace {
     private static final String IMAGE_CHOOSER_TITLE = "Elegir foto del producto";
     private static final String IMAGE_FILTER_NAME = "Fotos";
     private static final String[] IMAGE_FILE_PATTERNS = {"*.jpg", "*.jpeg", "*.png", "*.JPG", "*.JPEG", "*.PNG"};
+    private static final String SPREADSHEET_CHOOSER_TITLE = "Elegir el Excel con los productos";
+    private static final String TEMPLATE_CHOOSER_TITLE = "Guardar la plantilla de productos";
+    private static final String SPREADSHEET_FILTER_NAME = "Excel (.xlsx)";
+    private static final String[] SPREADSHEET_FILE_PATTERNS = {"*.xlsx", "*.XLSX"};
+    private static final String TEMPLATE_FILE_NAME = "Plantilla de productos.xlsx";
 
     private final ViewLoader viewLoader;
     private final ProductPhotos photos;
@@ -98,6 +103,25 @@ public final class Workspace {
         fileChooser.setTitle(IMAGE_CHOOSER_TITLE);
         fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(IMAGE_FILTER_NAME, IMAGE_FILE_PATTERNS));
         return Optional.ofNullable(fileChooser.showOpenDialog(shell.window())).map(File::toPath);
+    }
+
+    public Optional<Path> chooseSpreadsheetFile() {
+        FileChooser fileChooser = spreadsheetChooser(SPREADSHEET_CHOOSER_TITLE);
+        return Optional.ofNullable(fileChooser.showOpenDialog(shell.window())).map(File::toPath);
+    }
+
+    public Optional<Path> chooseTemplateDestination() {
+        FileChooser fileChooser = spreadsheetChooser(TEMPLATE_CHOOSER_TITLE);
+        fileChooser.setInitialFileName(TEMPLATE_FILE_NAME);
+        return Optional.ofNullable(fileChooser.showSaveDialog(shell.window())).map(File::toPath);
+    }
+
+    private static FileChooser spreadsheetChooser(String title) {
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle(title);
+        fileChooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter(SPREADSHEET_FILTER_NAME, SPREADSHEET_FILE_PATTERNS));
+        return fileChooser;
     }
 
     public ProductPhotos photos() {

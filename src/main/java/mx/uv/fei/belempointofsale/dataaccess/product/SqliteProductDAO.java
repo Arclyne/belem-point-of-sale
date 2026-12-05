@@ -4,6 +4,7 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.OptionalLong;
@@ -64,6 +65,7 @@ public final class SqliteProductDAO implements ProductDAO {
     private static final int INACTIVE_FLAG = 0;
     private static final String READ_FAILED_MESSAGE = "Could not read the products";
     private static final String INSERT_FAILED_MESSAGE = "Could not save the new product";
+    private static final String INSERT_ALL_FAILED_MESSAGE = "Could not save the imported products";
     private static final String UPDATE_FAILED_MESSAGE = "Could not update the product ";
     private static final String STOCK_COUNT_FAILED_MESSAGE = "Could not record the stock count of the product ";
 
@@ -93,6 +95,11 @@ public final class SqliteProductDAO implements ProductDAO {
     }
 
     @Override
+    public List<Long> insertAll(List<ProductDraft> drafts) throws DataAccessException {
+        return session.write(INSERT_ALL_FAILED_MESSAGE, connection -> insertProducts(connection, drafts));
+    }
+
+    @Override
     public void update(long productId, ProductDraft draft) throws DataAccessException {
         session.write(UPDATE_FAILED_MESSAGE + productId, connection -> updateProduct(connection, productId, draft));
     }
@@ -112,6 +119,14 @@ public final class SqliteProductDAO implements ProductDAO {
         session.write(
                 STOCK_COUNT_FAILED_MESSAGE + productId,
                 connection -> applyStockCount(connection, stockCount));
+    }
+
+    private List<Long> insertProducts(Connection connection, List<ProductDraft> drafts) throws SQLException {
+        List<Long> productIds = new ArrayList<>();
+        for (ProductDraft draft : drafts) {
+            productIds.add(insertProduct(connection, draft));
+        }
+        return productIds;
     }
 
     private long insertProduct(Connection connection, ProductDraft draft) throws SQLException {

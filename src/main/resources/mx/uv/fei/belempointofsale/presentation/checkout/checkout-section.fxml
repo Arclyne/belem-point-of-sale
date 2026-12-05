@@ -8,6 +8,7 @@
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <?import mx.uv.fei.belempointofsale.presentation.control.ActionButton?>
+<?import mx.uv.fei.belempointofsale.presentation.control.PhotoView?>
 <?import mx.uv.fei.belempointofsale.presentation.control.BannerView?>
 <?import mx.uv.fei.belempointofsale.presentation.control.OptionList?>
 <?import mx.uv.fei.belempointofsale.presentation.icon.IconView?>
@@ -100,8 +101,13 @@
         </HBox>
         <ActionButton fx:id="houseActionButton" label="Para la casa" shortcut="F9" icon="BOX" styleClass="ghost"
                       maxWidth="Infinity" onAction="#onHouseUseAction"/>
+        <VBox fx:id="selectedPreviewVBox" styleClass="selected-preview">
+            <Label fx:id="selectedTitleLabel" styleClass="t15, bold, ink2"/>
+            <PhotoView fx:id="selectedPhotoView" size="160"/>
+            <Label fx:id="selectedNameLabel" styleClass="t16, bold" wrapText="true"/>
+        </VBox>
         <Region VBox.vgrow="ALWAYS"/>
-        <VBox styleClass="shortcuts">
+        <VBox fx:id="shortcutsVBox" styleClass="shortcuts">
             <Label styleClass="t15, bold, ink2" text="Atajos"/>
             <HBox styleClass="shortcut">
                 <HBox styleClass="shortcut-keys"><Label styleClass="keycap" text="6 *"/></HBox>
