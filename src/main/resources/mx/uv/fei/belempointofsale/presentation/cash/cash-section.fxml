@@ -13,7 +13,7 @@
 <StackPane styleClass="section-body" xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
            fx:controller="mx.uv.fei.belempointofsale.presentation.cash.CashSectionController">
     <VBox fx:id="firstCountVBox" styleClass="first-count">
-        <IconView icon="CASH" size="48" styleClass="accent-dark-icon"/>
+        <IconView icon="REGISTER" size="48" styleClass="accent-dark-icon"/>
         <Label styleClass="t28, bold, centered-text" wrapText="true" text="¿Cuánto dinero hay en la caja?"/>
         <Label styleClass="t18, medium, ink2, centered-text" wrapText="true" maxWidth="520"
                text="Cuenta lo que hay ahora y escríbelo. Desde ahí la app lleva la cuenta: suma lo que entra y resta lo que sale."/>
