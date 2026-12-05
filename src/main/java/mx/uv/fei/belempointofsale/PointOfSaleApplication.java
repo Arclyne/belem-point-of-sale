@@ -3,12 +3,14 @@ package mx.uv.fei.belempointofsale;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.time.Clock;
+import java.util.List;
 import java.util.Optional;
 
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
+import javafx.scene.image.Image;
 import javafx.stage.Stage;
 import mx.uv.fei.belempointofsale.config.ApplicationConfiguration;
 import mx.uv.fei.belempointofsale.config.ApplicationConfigurationReader;
@@ -65,6 +67,8 @@ public final class PointOfSaleApplication extends Application {
     private static final String MAIN_WINDOW_VIEW = "main-window.fxml";
     private static final String STYLESHEET = "/mx/uv/fei/belempointofsale/presentation/theme.css";
     private static final String WINDOW_TITLE_SUFFIX = " · Punto de venta";
+    private static final String WINDOW_ICON_PATH = "/mx/uv/fei/belempointofsale/presentation/icon/app-icon-%d.png";
+    private static final List<Integer> WINDOW_ICON_SIZES = List.of(16, 24, 32, 48, 64, 128, 256);
     private static final double INITIAL_WIDTH = 1366;
     private static final double INITIAL_HEIGHT = 689;
     private static final double MINIMUM_WIDTH = 1024;
@@ -161,6 +165,7 @@ public final class PointOfSaleApplication extends Application {
         scene.getStylesheets().add(PointOfSaleApplication.class.getResource(STYLESHEET).toExternalForm());
         mainWindow.controller().attachTo(scene);
         stage.setTitle(storeName + WINDOW_TITLE_SUFFIX);
+        stage.getIcons().setAll(windowIcons());
         stage.setMinWidth(MINIMUM_WIDTH);
         stage.setMinHeight(MINIMUM_HEIGHT);
         stage.setScene(scene);
@@ -171,9 +176,17 @@ public final class PointOfSaleApplication extends Application {
     private void showProblem(Alert.AlertType alertType, String header, String content) {
         Alert alert = new Alert(alertType);
         alert.setTitle(STARTUP_FAILED_TITLE);
+        ((Stage) alert.getDialogPane().getScene().getWindow()).getIcons().setAll(windowIcons());
         alert.setHeaderText(header);
         alert.setContentText(content);
         alert.showAndWait();
         Platform.exit();
+    }
+
+    private static List<Image> windowIcons() {
+        return WINDOW_ICON_SIZES.stream()
+                .map(size -> PointOfSaleApplication.class.getResource(WINDOW_ICON_PATH.formatted(size)))
+                .map(resource -> new Image(resource.toExternalForm()))
+                .toList();
     }
 }

@@ -41,7 +41,7 @@ jobs:
         run: |
           jpackage --type app-image --name $env:APP_NAME --app-version $env:APP_VERSION --vendor $env:APP_NAME `
             --input target/libs --main-jar belem-point-of-sale.jar --main-class $env:MAIN_CLASS `
-            --runtime-image target/runtime --dest target/dist
+            --runtime-image target/runtime --icon packaging/Belem.ico --dest target/dist
           Compress-Archive -Path target/dist/$env:APP_NAME -DestinationPath target/Belem-windows.zip
 
       - uses: actions/upload-artifact@v4
