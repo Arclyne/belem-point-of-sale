@@ -15,7 +15,8 @@ import mx.uv.fei.belempointofsale.dto.SaleLineDTO;
 import mx.uv.fei.belempointofsale.logic.sale.SaleFigures;
 
 
-public record SalesReport(ReportRange range, List<SaleDTO> sales, HouseUseSummaryDTO houseUse) {
+public record SalesReport(
+        ReportRange range, List<SaleDTO> sales, HouseUseSummaryDTO houseUse, long creditReturnedCents) {
 
     private static final int EARLIEST_SHOWN_HOUR = 7;
     private static final int LATEST_SHOWN_HOUR = 21;
@@ -32,11 +33,23 @@ public record SalesReport(ReportRange range, List<SaleDTO> sales, HouseUseSummar
     }
 
     public long profitCents() {
-        return soldCents() - sales.stream().mapToLong(SaleFigures::netCostCents).sum();
+        return sales.stream().mapToLong(SaleFigures::profitCents).sum();
+    }
+
+    public long uncostedCents() {
+        return sales.stream().mapToLong(SaleFigures::uncostedCents).sum();
+    }
+
+    public long costedCents() {
+        return soldCents() - uncostedCents();
+    }
+
+    public boolean isProfitPartial() {
+        return uncostedCents() > 0;
     }
 
     public long creditCents() {
-        return sales.stream().mapToLong(SaleDTO::creditCents).sum();
+        return sales.stream().mapToLong(SaleDTO::creditCents).sum() - creditReturnedCents;
     }
 
     public long averageSaleCents() {
@@ -127,6 +140,7 @@ public record SalesReport(ReportRange range, List<SaleDTO> sales, HouseUseSummar
                 line.saleUnit(),
                 line.remainingMilli(),
                 SaleFigures.netCents(line),
-                SaleFigures.netCostCents(line));
+                SaleFigures.profitCents(line),
+                SaleFigures.uncostedCents(line));
     }
 }

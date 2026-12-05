@@ -3,33 +3,34 @@ package mx.uv.fei.belempointofsale.presentation;
 import java.util.Locale;
 import java.util.Optional;
 
-import javafx.scene.input.KeyCode;
+import mx.uv.fei.belempointofsale.logic.shortcut.ShortcutAction;
+import mx.uv.fei.belempointofsale.logic.shortcut.ShortcutScope;
 import mx.uv.fei.belempointofsale.presentation.icon.Icon;
 
 
 public enum Section {
-    CHECKOUT("Cobrar", KeyCode.F1, Icon.CART),
-    PRODUCTS("Productos", KeyCode.F2, Icon.BOX),
-    CREDIT("Fiado", KeyCode.F3, Icon.USERS),
-    CASH("Caja", KeyCode.F4, Icon.WALLET),
-    REPORTS("Reportes", KeyCode.F5, Icon.CHART);
+    CHECKOUT("Cobrar", ShortcutAction.OPEN_CHECKOUT, Icon.CART),
+    PRODUCTS("Productos", ShortcutAction.OPEN_PRODUCTS, Icon.BOX),
+    CREDIT("Fiado", ShortcutAction.OPEN_CREDIT, Icon.USERS),
+    CASH("Caja", ShortcutAction.OPEN_CASH, Icon.WALLET),
+    REPORTS("Reportes", ShortcutAction.OPEN_REPORTS, Icon.CHART);
 
     private static final String VIEW_NAME_PATTERN = "%1$s/%1$s-section.fxml";
 
     private final String title;
-    private final KeyCode shortcut;
+    private final ShortcutAction openAction;
     private final Icon icon;
 
-    Section(String title, KeyCode shortcut, Icon icon) {
+    Section(String title, ShortcutAction openAction, Icon icon) {
         this.title = title;
-        this.shortcut = shortcut;
+        this.openAction = openAction;
         this.icon = icon;
     }
 
-    public static Optional<Section> ofShortcut(KeyCode keyCode) {
+    public static Optional<Section> openedBy(ShortcutAction action) {
         Optional<Section> matchingSection = Optional.empty();
         for (Section candidate : values()) {
-            if (candidate.shortcut == keyCode) {
+            if (candidate.openAction == action) {
                 matchingSection = Optional.of(candidate);
             }
         }
@@ -40,8 +41,18 @@ public enum Section {
         return title;
     }
 
-    public KeyCode shortcut() {
-        return shortcut;
+    public ShortcutAction openAction() {
+        return openAction;
+    }
+
+    public ShortcutScope shortcutScope() {
+        ShortcutScope scope = ShortcutScope.EVERYWHERE;
+        for (ShortcutScope candidate : ShortcutScope.values()) {
+            if (candidate.name().equals(name())) {
+                scope = candidate;
+            }
+        }
+        return scope;
     }
 
     public Icon icon() {

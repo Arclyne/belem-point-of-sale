@@ -25,7 +25,7 @@
             <Label styleClass="keycap, toolbar-hint" text="Tab"/>
             <Label fx:id="totalDebtLabel" styleClass="t15, semibold, ink2, toolbar-total"/>
             <Region HBox.hgrow="ALWAYS"/>
-            <ActionButton label="Cliente nuevo" shortcut="F6" icon="PLUS" styleClass="primary, collapsible"
+            <ActionButton fx:id="newCustomerActionButton" label="Cliente nuevo" shortcut="F6" icon="PLUS" styleClass="primary, collapsible"
                           onAction="#onNewCustomerAction"/>
         </HBox>
         <BannerView fx:id="noteBannerView"/>

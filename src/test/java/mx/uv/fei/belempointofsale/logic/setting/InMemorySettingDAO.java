@@ -7,7 +7,7 @@ import java.util.Optional;
 import mx.uv.fei.belempointofsale.dataaccess.setting.SettingDAO;
 
 
-final class InMemorySettingDAO implements SettingDAO {
+public final class InMemorySettingDAO implements SettingDAO {
 
     private final Map<String, String> values = new HashMap<>();
 

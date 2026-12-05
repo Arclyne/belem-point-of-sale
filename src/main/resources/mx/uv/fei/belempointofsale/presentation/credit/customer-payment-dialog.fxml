@@ -8,7 +8,7 @@
 <?import mx.uv.fei.belempointofsale.presentation.control.FormField?>
 <?import mx.uv.fei.belempointofsale.presentation.control.ValueRow?>
 
-<DialogFrame fx:id="dialogFrame" icon="CASH" maxWidth="600" prefWidth="600" xmlns="http://javafx.com/javafx"
+<DialogFrame fx:id="dialogFrame" icon="CASH" maxWidth="690" prefWidth="690" xmlns="http://javafx.com/javafx"
              xmlns:fx="http://javafx.com/fxml"
              fx:controller="mx.uv.fei.belempointofsale.presentation.credit.CustomerPaymentDialogController">
     <ValueRow fx:id="debtValueRow" label="Debe" styleClass="value-row-huge, quiet-label"/>

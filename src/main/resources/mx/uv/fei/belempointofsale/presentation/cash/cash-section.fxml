@@ -30,7 +30,7 @@
                         <Label styleClass="t16, medium, ink2" wrapText="true"
                                text="No hace falta abrir ni cerrar. Cuenta cuando quieras revisar."/>
                     </VBox>
-                    <ActionButton label="Sacar dinero" shortcut="F6" icon="ARROW_LEFT" iconSize="22"
+                    <ActionButton fx:id="withdrawActionButton" label="Sacar dinero" shortcut="F7" icon="ARROW_LEFT" iconSize="22"
                                   styleClass="tall, collapsible" onAction="#onWithdrawAction"/>
                     <ActionButton label="Contar la caja" shortcut="Enter" icon="CASH" iconSize="22"
                                   styleClass="primary, tall, collapsible" onAction="#onCountAction"/>

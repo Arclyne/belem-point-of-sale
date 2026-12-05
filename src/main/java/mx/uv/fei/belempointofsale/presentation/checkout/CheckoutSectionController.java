@@ -4,10 +4,7 @@ import static mx.uv.fei.belempointofsale.presentation.control.Styles.ACCENT;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.ACCENT_DARK;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.ACCENT_ICON;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.BOLD;
-import static mx.uv.fei.belempointofsale.presentation.control.Styles.BOX_LINE_CENTERED;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.BOX_NEUTRAL;
-import static mx.uv.fei.belempointofsale.presentation.control.Styles.BOX_OK_CENTERED;
-import static mx.uv.fei.belempointofsale.presentation.control.Styles.CENTERED_LINE;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.CHIP;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.EXTRABOLD;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.ICON_BUTTON;
@@ -15,24 +12,24 @@ import static mx.uv.fei.belempointofsale.presentation.control.Styles.INK2;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.LINE_AMOUNT;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.LINE_PIECES;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.LINE_QUANTITY;
-import static mx.uv.fei.belempointofsale.presentation.control.Styles.LIST_ROW;
+import static mx.uv.fei.belempointofsale.presentation.control.Styles.LIST_ROW_COMPACT;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.MATCH_PRICE;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.MEDIUM;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.MONO;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.OPTION_CONTENT;
-import static mx.uv.fei.belempointofsale.presentation.control.Styles.ROW_MAIN;
+import static mx.uv.fei.belempointofsale.presentation.control.Styles.ROW_MAIN_LINE;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.ROW_MARKER;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.ROW_NUMBER;
+import static mx.uv.fei.belempointofsale.presentation.control.Styles.ROW_UNIT_PRICE;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.SEMIBOLD;
+import static mx.uv.fei.belempointofsale.presentation.control.Styles.SHORTENS;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.T14;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.T15;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.T16;
-import static mx.uv.fei.belempointofsale.presentation.control.Styles.T17;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.T18;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.T19;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.T20;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.T30;
-import static mx.uv.fei.belempointofsale.presentation.control.Styles.T46;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.T56;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.VALUE_ROW_LARGE;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.WARNING_ICON;
@@ -53,6 +50,7 @@ import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
 import javafx.scene.control.TextFormatter.Change;
+import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
@@ -69,6 +67,7 @@ import mx.uv.fei.belempointofsale.logic.sale.Cart;
 import mx.uv.fei.belempointofsale.logic.sale.CartLine;
 import mx.uv.fei.belempointofsale.logic.sale.Payment;
 import mx.uv.fei.belempointofsale.logic.sale.SaleReceipt;
+import mx.uv.fei.belempointofsale.logic.shortcut.ShortcutAction;
 import mx.uv.fei.belempointofsale.logic.text.SearchText;
 import mx.uv.fei.belempointofsale.presentation.Managers;
 import mx.uv.fei.belempointofsale.presentation.SectionController;
@@ -76,6 +75,7 @@ import mx.uv.fei.belempointofsale.presentation.Workspace;
 import mx.uv.fei.belempointofsale.presentation.control.ActionButton;
 import mx.uv.fei.belempointofsale.presentation.control.BannerKind;
 import mx.uv.fei.belempointofsale.presentation.control.BannerView;
+import mx.uv.fei.belempointofsale.presentation.control.Keycaps;
 import mx.uv.fei.belempointofsale.presentation.control.ListViews;
 import mx.uv.fei.belempointofsale.presentation.control.Nodes;
 import mx.uv.fei.belempointofsale.presentation.control.OptionList;
@@ -85,8 +85,6 @@ import mx.uv.fei.belempointofsale.presentation.control.ValueRow;
 import mx.uv.fei.belempointofsale.presentation.dialog.ConfirmChoice;
 import mx.uv.fei.belempointofsale.presentation.dialog.ConfirmDialogController;
 import mx.uv.fei.belempointofsale.presentation.dialog.ConfirmRequest;
-import mx.uv.fei.belempointofsale.presentation.dialog.MessageDialogController;
-import mx.uv.fei.belempointofsale.presentation.dialog.MessageRequest;
 import mx.uv.fei.belempointofsale.presentation.format.Formats;
 import mx.uv.fei.belempointofsale.presentation.icon.Icon;
 import mx.uv.fei.belempointofsale.presentation.icon.IconView;
@@ -102,23 +100,27 @@ public final class CheckoutSectionController implements SectionController {
     private static final String MULTIPLY_SIGN = "*";
     private static final String PLUS_SIGN = "+";
     private static final String MINUS_SIGN = "-";
+    private static final String SPACE = " ";
     private static final int MAX_MATCHES = 5;
     private static final int NO_MULTIPLIER = 0;
     private static final long NO_DEBT = 0;
     private static final int ONE_PIECE = 1;
     private static final int NEXT = 1;
     private static final int PREVIOUS = -1;
-    private static final double ROW_PHOTO_SIZE = 44;
     private static final double MATCH_PHOTO_SIZE = 38;
     private static final double MARKER_SIZE = 22;
     private static final double BUTTON_ICON_SIZE = 20;
-    private static final double CHIP_ICON_SIZE = 15;
+    private static final double WARNING_ICON_SIZE = 20;
     private static final double LARGE_EMPTY_ICON_SIZE = 56;
     private static final double SMALL_EMPTY_ICON_SIZE = 40;
     private static final String NOTHING = "";
     private static final long NO_PRODUCT = -1;
-    private static final String LAST_ADDED_TITLE = "Último escaneado";
-    private static final String SELECTED_TITLE = "Producto seleccionado";
+    private static final String LAST_SCANNED_PIECES = "%d × %s = %s";
+    private static final String LAST_SCANNED_WEIGHT = "%s × %s = %s";
+    private static final String REMOVED_TITLE = "Se quitó «%s» de la venta";
+    private static final String REMOVED_TEXT = "Con Ctrl + Z regresa.";
+    private static final String CHARGED_TITLE = "Venta cobrada";
+    private static final String CHARGED_CHANGE_TITLE = "Venta cobrada · cambio %s";
     private static final String MULTIPLIER_TEXT = "× %d";
     private static final String ARTICLE_SINGULAR = "artículo";
     private static final String ARTICLE_PLURAL = "artículos";
@@ -132,17 +134,13 @@ public final class CheckoutSectionController implements SectionController {
     private static final String NO_MATCH = "Ningún producto se llama «%s».";
     private static final String START_TITLE = "Escanea un producto para empezar";
     private static final String NEXT_TITLE = "Escanea el siguiente producto";
-    private static final String LAST_SALE = "Última venta: total %s";
-    private static final String LAST_SALE_CREDIT = " · %s quedó a deber %s";
-    private static final String LAST_SALE_CHANGE = " · cambio %s";
-    private static final String LAST_SALE_NO_CHANGE = " · sin cambio";
     private static final String UNKNOWN_BARCODE_TITLE = "No hay ningún producto con el código %s";
     private static final String SEARCH_BY_NAME = "Buscar por nombre";
     private static final String CREATE_PRODUCT = "Dar de alta";
     private static final String INVALID_BARCODE_TITLE = "El código leído no es válido";
     private static final String INVALID_BARCODE_TEXT = "Vuelve a escanearlo. Si sigue igual, escribe el nombre del producto.";
     private static final String INACTIVE_TITLE = "«%s» está desactivado";
-    private static final String INACTIVE_TEXT = "Actívalo en Productos (F2) para venderlo.";
+    private static final String INACTIVE_TEXT = "Actívalo en Productos (%s) para venderlo.";
     private static final String CREATED_TITLE = "Se dio de alta «%s»";
     private static final String CREATED_TEXT = "Y se agregó a esta venta.";
     private static final String RECOVERED_TITLE = "Se recuperó la venta que estaba a medias";
@@ -159,24 +157,22 @@ public final class CheckoutSectionController implements SectionController {
     private static final String HOUSE_COST = "A costo";
     private static final String HOUSE_PRICE = "A precio de venta serían %s";
     private static final String HOUSE_YES = "Sí, para la casa";
-    private static final String HOUSE_NO = "Cancelar";
+    private static final String HOUSE_NO = "No, regresar";
     private static final String HOUSE_DONE_TITLE = "Se anotó para la casa: %s";
     private static final String HOUSE_DONE_TEXT = "Valen %s a costo. No entra dinero a la caja.";
-    private static final String DONE_TITLE = "Venta cobrada";
-    private static final String DONE_SUMMARY = "Total %s · pagó %s";
-    private static final String DONE_OWES = "%s queda a deber";
+    private static final String DONE_SUMMARY = "Última venta · total %s · pagó %s";
+    private static final String DONE_OWES = "%s quedó a deber %s";
     private static final String DONE_TOTAL_DEBT = "Ahora debe en total %s";
     private static final String DONE_CHANGE = "Cambio a entregar";
     private static final String DONE_NO_CHANGE = "Sin cambio";
     private static final String DONE_EXACT = "Pagó exacto, sin cambio";
-    private static final String DONE_HINT = "Si escaneas el siguiente producto, esta ventana se cierra sola.";
     private static final String LESS = "Uno menos";
     private static final String MORE = "Uno más";
     private static final String CHANGE_WEIGHT = "Cambiar kilos";
     private static final String REMOVE = "Quitar";
     private static final String ENTER = "Enter";
+    private static final String CHARGE_KEYCAPS = "%s · Espacio";
     private static final String YES_KEYCAP = "S";
-    private static final String ESC = "Esc";
     private static final String LOAD_FAILED_MESSAGE = "Could not load the products to sell";
     private static final String OPEN_SALE_FAILED_MESSAGE = "Could not keep the sale in progress";
     private static final String CHARGE_FAILED_MESSAGE = "Could not charge the sale";
@@ -188,6 +184,9 @@ public final class CheckoutSectionController implements SectionController {
     private List<ProductDTO> products = List.of();
     private List<ProductDTO> matches = List.of();
     private Optional<SaleReceipt> lastReceipt = Optional.empty();
+    private Optional<CartLine> removedLine = Optional.empty();
+    private int removedLineIndex;
+    private long lastReceiptDebtCents;
     private String unknownBarcode = NOTHING;
     private int multiplier = NO_MULTIPLIER;
     private long lastAddedProductId = NO_PRODUCT;
@@ -207,9 +206,7 @@ public final class CheckoutSectionController implements SectionController {
     @FXML
     private VBox emptyStateVBox;
     @FXML
-    private HBox lastSaleHBox;
-    @FXML
-    private Label lastSaleLabel;
+    private VBox lastSaleVBox;
     @FXML
     private IconView emptyIconView;
     @FXML
@@ -241,15 +238,15 @@ public final class CheckoutSectionController implements SectionController {
     @FXML
     private ActionButton houseActionButton;
     @FXML
-    private VBox selectedPreviewVBox;
+    private ActionButton createActionButton;
     @FXML
-    private PhotoView selectedPhotoView;
+    private HBox lastScannedHBox;
     @FXML
-    private Label selectedNameLabel;
+    private PhotoView lastScannedPhotoView;
     @FXML
-    private Label selectedTitleLabel;
+    private Label lastScannedNameLabel;
     @FXML
-    private VBox shortcutsVBox;
+    private Label lastScannedDetailLabel;
     @FXML
     private ActionButton stripChargeActionButton;
     @FXML
@@ -267,7 +264,6 @@ public final class CheckoutSectionController implements SectionController {
     @FXML
     private void initialize() {
         ListViews.install(linesListView, this::buildLineRow);
-        linesListView.getSelectionModel().selectedItemProperty().addListener((_, _, _) -> showSelectedPreview());
         searchTextField.setTextFormatter(new TextFormatter<>(this::interceptQuantityShortcut));
         searchTextField.textProperty().addListener((_, _, _) -> onSearchEdited());
         matchOptionList.setOnPick(this::addMatch);
@@ -276,6 +272,7 @@ public final class CheckoutSectionController implements SectionController {
 
     @Override
     public void activate() {
+        showKeycaps();
         loadProducts();
         if (!hasRecoveredOpenSale) {
             recoverOpenSale();
@@ -302,7 +299,7 @@ public final class CheckoutSectionController implements SectionController {
         } else if (!scannedProduct.get().isActive()) {
             multiplier = NO_MULTIPLIER;
             noteBannerView.show(
-                    BannerKind.INFO, String.format(INACTIVE_TITLE, scannedProduct.get().name()), INACTIVE_TEXT);
+                    BannerKind.INFO, String.format(INACTIVE_TITLE, scannedProduct.get().name()), String.format(INACTIVE_TEXT, keycap(ShortcutAction.OPEN_PRODUCTS)));
             refresh(selectedIndex());
         } else {
             addProduct(scannedProduct.get());
@@ -324,16 +321,29 @@ public final class CheckoutSectionController implements SectionController {
             case F12 -> onChargeAction();
             case F8 -> onCancelSaleAction();
             case F9 -> onHouseUseAction();
+            case F6 -> onCreateProductAction();
             case ENTER -> onEnter();
             case DOWN -> moveSelection(NEXT);
             case UP -> moveSelection(PREVIOUS);
-            case DELETE -> onRemoveLineAction();
+            case DELETE -> isHandled = removeLineIfNotEditing();
+            case Z -> isHandled = undoRemovalIfAsked(event);
             case ESCAPE -> onEscape();
             default -> isHandled = false;
         }
         if (isHandled) {
             event.consume();
         }
+    }
+
+    private void showKeycaps() {
+        String chargeKeycap = keycap(ShortcutAction.CHARGE);
+        chargeActionButton.setShortcut(String.format(CHARGE_KEYCAPS, chargeKeycap));
+        stripChargeActionButton.setShortcut(chargeKeycap);
+        cancelActionButton.setShortcut(keycap(ShortcutAction.CANCEL_SALE));
+        stripCancelActionButton.setShortcut(keycap(ShortcutAction.CANCEL_SALE));
+        houseActionButton.setShortcut(keycap(ShortcutAction.HOUSE_USE));
+        stripHouseActionButton.setShortcut(keycap(ShortcutAction.HOUSE_USE));
+        createActionButton.setShortcut(keycap(ShortcutAction.CREATE_SCANNED_PRODUCT));
     }
 
     @FXML
@@ -349,10 +359,38 @@ public final class CheckoutSectionController implements SectionController {
     private void onRemoveLineAction() {
         int lineIndex = selectedIndex();
         if (lineIndex >= 0 && lineIndex < cart.size()) {
-            cart.remove(lineIndex);
-            keepOpenSale();
-            refresh(Math.min(lineIndex, cart.size() - 1));
+            removeLine(lineIndex);
         }
+    }
+
+    @FXML
+    private void onCreateProductAction() {
+        String typedName = searchTextField.getText().trim();
+        if (!unknownBarcode.isEmpty()) {
+            openProductForm(ProductFormRequest.forNewWithBarcode(unknownBarcode));
+        } else if (SearchText.hasLetters(typedName)) {
+            searchTextField.clear();
+            openProductForm(ProductFormRequest.forNewWithName(typedName));
+        }
+    }
+
+    private boolean removeLineIfNotEditing() {
+        boolean isEditing = !searchTextField.getText().isEmpty();
+        if (!isEditing) {
+            onRemoveLineAction();
+        }
+        return !isEditing;
+    }
+
+    private boolean undoRemovalIfAsked(KeyEvent event) {
+        boolean isAsked = event.isShortcutDown() && removedLine.isPresent();
+        if (isAsked) {
+            cart.insert(removedLineIndex, removedLine.get());
+            removedLine = Optional.empty();
+            keepOpenSale();
+            refresh(removedLineIndex);
+        }
+        return isAsked;
     }
 
     @FXML
@@ -383,18 +421,11 @@ public final class CheckoutSectionController implements SectionController {
                     Icon.BOX,
                     String.format(HOUSE_MESSAGE, articles),
                     List.of(costBox),
-                    new ConfirmChoice(HOUSE_YES, ENTER, Set.of(KeyCode.ENTER, KeyCode.F9), ConfirmChoice.PRIMARY),
-                    new ConfirmChoice(HOUSE_NO, ESC, Set.of(), ConfirmChoice.PLAIN));
+                    new ConfirmChoice(HOUSE_YES, YES_KEYCAP, Set.of(KeyCode.S), ConfirmChoice.PRIMARY),
+                    new ConfirmChoice(HOUSE_NO, ENTER, Set.of(KeyCode.ENTER), ConfirmChoice.HIGHLIGHTED));
             Optional<ConfirmDialogController> confirmDialog = workspace.openDialog(ConfirmDialogController.VIEW);
             confirmDialog.ifPresent(dialog -> dialog.open(request, this::registerHouseUse));
         }
-    }
-
-    @FXML
-    private void onCreateFromNameAction() {
-        String typedName = searchTextField.getText().trim();
-        searchTextField.clear();
-        openProductForm(ProductFormRequest.forNewWithName(typedName));
     }
 
     private void loadProducts() {
@@ -410,7 +441,7 @@ public final class CheckoutSectionController implements SectionController {
             cart = managers.sales().recoverOpenSale(products);
             hasRecoveredOpenSale = true;
             if (!cart.isEmpty()) {
-                noteBannerView.show(BannerKind.INFO, RECOVERED_TITLE, RECOVERED_TEXT);
+                workspace.showNotice(BannerKind.INFO, RECOVERED_TITLE, RECOVERED_TEXT);
             }
         } catch (OperationFailedException e) {
             workspace.reportFailure(OPEN_SALE_FAILED_MESSAGE, e);
@@ -435,6 +466,9 @@ public final class CheckoutSectionController implements SectionController {
         String textBefore = change.getControlText();
         if (typedText.equals(MULTIPLY_SIGN)) {
             Platform.runLater(() -> applyMultiplier(textBefore));
+            acceptedChange = null;
+        } else if (textBefore.isEmpty() && typedText.equals(SPACE)) {
+            Platform.runLater(this::onChargeAction);
             acceptedChange = null;
         } else if (textBefore.isEmpty() && (typedText.equals(PLUS_SIGN) || typedText.equals(MINUS_SIGN))) {
             Platform.runLater(() -> changeSelectedQuantity(typedText.equals(PLUS_SIGN) ? ONE_PIECE : -ONE_PIECE));
@@ -518,6 +552,21 @@ public final class CheckoutSectionController implements SectionController {
             addMatch(matchOptionList.selectedIndex());
         } else if (!typedText.isEmpty() && !dropdownVBox.isVisible()) {
             lookUpTypedCode(typedText);
+        } else if (typedText.isEmpty() && multiplier != NO_MULTIPLIER) {
+            setSelectedQuantity();
+        }
+    }
+
+    private void setSelectedQuantity() {
+        int lineIndex = selectedIndex();
+        boolean hasPieceLine = lineIndex >= 0
+                && lineIndex < cart.size()
+                && !cart.lines().get(lineIndex).product().isSoldByWeight();
+        if (hasPieceLine) {
+            cart.setPieces(lineIndex, multiplier);
+            multiplier = NO_MULTIPLIER;
+            keepOpenSale();
+            refresh(lineIndex);
         }
     }
 
@@ -564,9 +613,9 @@ public final class CheckoutSectionController implements SectionController {
         ActionButton searchButton = ActionButton.of(SEARCH_BY_NAME, NOTHING);
         searchButton.setIcon(Icon.SEARCH);
         searchButton.setOnAction(_ -> noteBannerView.hide());
-        ActionButton createButton = ActionButton.of(CREATE_PRODUCT, NOTHING);
+        ActionButton createButton = ActionButton.of(CREATE_PRODUCT, keycap(ShortcutAction.CREATE_SCANNED_PRODUCT));
         createButton.setIcon(Icon.PLUS);
-        createButton.setOnAction(_ -> openProductForm(ProductFormRequest.forNewWithBarcode(unknownBarcode)));
+        createButton.setOnAction(_ -> onCreateProductAction());
         noteBannerView.show(BannerKind.WARNING, String.format(UNKNOWN_BARCODE_TITLE, barcode), NOTHING);
         noteBannerView.showActions(searchButton, createButton);
         refresh(selectedIndex());
@@ -582,13 +631,14 @@ public final class CheckoutSectionController implements SectionController {
         if (outcome.result() == ProductFormResult.CREATED) {
             loadProducts();
             addProduct(outcome.product());
-            noteBannerView.show(
-                    BannerKind.INFO, String.format(CREATED_TITLE, outcome.product().name()), CREATED_TEXT);
+            workspace.showNotice(
+                    BannerKind.OK, String.format(CREATED_TITLE, outcome.product().name()), CREATED_TEXT);
         }
     }
 
     private void addProduct(ProductDTO product) {
         lastReceipt = Optional.empty();
+        removedLine = Optional.empty();
         lastAddedProductId = product.id();
         noteBannerView.hide();
         unknownBarcode = NOTHING;
@@ -636,8 +686,8 @@ public final class CheckoutSectionController implements SectionController {
             cart.clear();
             loadProducts();
             refresh(0);
-            noteBannerView.show(
-                    BannerKind.INFO,
+            workspace.showNotice(
+                    BannerKind.OK,
                     String.format(HOUSE_DONE_TITLE, Formats.count(articleCount, ARTICLE_SINGULAR, ARTICLE_PLURAL)),
                     String.format(HOUSE_DONE_TEXT, Formats.money(costCents)));
         } catch (OperationFailedException e) {
@@ -648,16 +698,18 @@ public final class CheckoutSectionController implements SectionController {
     private void charge(Payment payment) {
         try {
             SaleReceipt receipt = managers.sales().charge(cart, payment);
-            long customerDebtCents = receipt.hasCredit() ? debtOf(receipt.customerName()) : NO_DEBT;
+            lastReceiptDebtCents = receipt.hasCredit() ? debtOf(receipt.customerName()) : NO_DEBT;
             cart.clear();
             lastReceipt = Optional.of(receipt);
+            removedLine = Optional.empty();
+            lastAddedProductId = NO_PRODUCT;
             noteBannerView.hide();
             loadProducts();
             refresh(0);
-            MessageRequest doneMessage =
-                    new MessageRequest(DONE_TITLE, Icon.CHECK, buildReceiptBody(receipt, customerDebtCents), true);
-            Optional<MessageDialogController> doneDialog = workspace.openDialog(MessageDialogController.VIEW);
-            doneDialog.ifPresent(dialog -> dialog.open(doneMessage));
+            String chargedTitle = receipt.changeCents() > 0
+                    ? String.format(CHARGED_CHANGE_TITLE, Formats.money(receipt.changeCents()))
+                    : CHARGED_TITLE;
+            workspace.showNotice(BannerKind.OK, chargedTitle, NOTHING);
         } catch (OperationFailedException e) {
             workspace.reportFailure(CHARGE_FAILED_MESSAGE, e);
         }
@@ -669,31 +721,24 @@ public final class CheckoutSectionController implements SectionController {
                 .orElse(NO_DEBT);
     }
 
-    private List<Node> buildReceiptBody(SaleReceipt receipt, long customerDebtCents) {
+    private List<Node> buildReceiptBody(SaleReceipt receipt) {
         List<Node> body = new ArrayList<>();
         body.add(Nodes.label(
                 String.format(DONE_SUMMARY, Formats.money(receipt.totalCents()), Formats.money(receipt.paidCents())),
-                T18, SEMIBOLD, INK2));
-        if (receipt.hasCredit()) {
-            body.add(Nodes.column(
-                    BOX_LINE_CENTERED,
-                    Nodes.label(String.format(DONE_OWES, receipt.customerName()), T18, BOLD, INK2),
-                    Nodes.label(Formats.money(receipt.creditCents()), T46, MONO, BOLD),
-                    Nodes.label(
-                            String.format(DONE_TOTAL_DEBT, Formats.money(customerDebtCents)),
-                            T17, SEMIBOLD, INK2)));
-        }
+                T16, SEMIBOLD, INK2));
         if (receipt.changeCents() > 0) {
-            body.add(Nodes.column(
-                    BOX_OK_CENTERED,
-                    Nodes.label(DONE_CHANGE, T18, BOLD, INK2),
-                    Nodes.label(Formats.money(receipt.changeCents()), T56, MONO, BOLD, ACCENT)));
-        } else if (receipt.hasCredit()) {
-            body.add(Nodes.column(CENTERED_LINE, Nodes.label(DONE_NO_CHANGE, T18, SEMIBOLD)));
+            body.add(Nodes.label(DONE_CHANGE, T18, BOLD, INK2));
+            body.add(Nodes.label(Formats.money(receipt.changeCents()), T56, MONO, BOLD, ACCENT));
         } else {
-            body.add(Nodes.column(BOX_OK_CENTERED, Nodes.label(DONE_EXACT, T30, EXTRABOLD, ACCENT_DARK)));
+            body.add(Nodes.label(receipt.hasCredit() ? DONE_NO_CHANGE : DONE_EXACT, T30, EXTRABOLD, ACCENT_DARK));
         }
-        body.add(Nodes.column(CENTERED_LINE, Nodes.wrapping(DONE_HINT, T16, MEDIUM, INK2)));
+        if (receipt.hasCredit()) {
+            body.add(Nodes.label(
+                    String.format(DONE_OWES, receipt.customerName(), Formats.money(receipt.creditCents())),
+                    T18, BOLD));
+            body.add(Nodes.label(
+                    String.format(DONE_TOTAL_DEBT, Formats.money(lastReceiptDebtCents)), T16, SEMIBOLD, INK2));
+        }
         return body;
     }
 
@@ -716,36 +761,34 @@ public final class CheckoutSectionController implements SectionController {
             saleButton.setDisable(!hasLines);
         }
         showEmptyState();
-        showSelectedPreview();
+        showLastScanned();
     }
 
-    private void showSelectedPreview() {
-        Optional<ProductDTO> selectedProduct = Optional.ofNullable(linesListView.getSelectionModel().getSelectedItem())
-                .map(CartLine::product);
-        Optional<Image> photo = selectedProduct.flatMap(product -> workspace.photos().find(product.imageFile()));
-        selectedPhotoView.show(photo);
-        selectedNameLabel.setText(selectedProduct.map(ProductDTO::name).orElse(NOTHING));
-        boolean isLastAdded = selectedProduct.map(ProductDTO::id).orElse(NO_PRODUCT) == lastAddedProductId;
-        selectedTitleLabel.setText(isLastAdded ? LAST_ADDED_TITLE : SELECTED_TITLE);
-        Nodes.setShown(selectedPreviewVBox, photo.isPresent());
-        Nodes.setShown(shortcutsVBox, photo.isEmpty());
+    private void showLastScanned() {
+        Optional<CartLine> lastScannedLine = cart.lines().stream()
+                .filter(line -> line.product().id() == lastAddedProductId)
+                .reduce((_, laterLine) -> laterLine);
+        Optional<Image> photo = lastScannedLine.flatMap(line -> workspace.photos().find(line.product().imageFile()));
+        lastScannedPhotoView.show(photo);
+        Nodes.setShown(lastScannedPhotoView, photo.isPresent());
+        lastScannedNameLabel.setText(lastScannedLine.map(line -> line.product().name()).orElse(NOTHING));
+        lastScannedDetailLabel.setText(lastScannedLine.map(this::describeLine).orElse(NOTHING));
+        Nodes.setShown(lastScannedHBox, lastScannedLine.isPresent());
+    }
+
+    private String describeLine(CartLine line) {
+        String price = Formats.money(line.product().salePriceCents());
+        String total = Formats.money(line.totalCents());
+        return line.product().isSoldByWeight()
+                ? String.format(LAST_SCANNED_WEIGHT, Formats.weight(line.quantityMilli()), price, total)
+                : String.format(LAST_SCANNED_PIECES, line.pieces(), price, total);
     }
 
     private void showEmptyState() {
-        Nodes.setShown(lastSaleHBox, lastReceipt.isPresent());
+        Nodes.setShown(lastSaleVBox, lastReceipt.isPresent());
         emptyIconView.setSize(lastReceipt.isPresent() ? SMALL_EMPTY_ICON_SIZE : LARGE_EMPTY_ICON_SIZE);
         emptyTitleLabel.setText(lastReceipt.isPresent() ? NEXT_TITLE : START_TITLE);
-        lastReceipt.ifPresent(receipt -> lastSaleLabel.setText(lastSaleText(receipt)));
-    }
-
-    private String lastSaleText(SaleReceipt receipt) {
-        String credit = receipt.hasCredit()
-                ? String.format(LAST_SALE_CREDIT, receipt.customerName(), Formats.money(receipt.creditCents()))
-                : NOTHING;
-        String change = receipt.changeCents() > 0
-                ? String.format(LAST_SALE_CHANGE, Formats.money(receipt.changeCents()))
-                : LAST_SALE_NO_CHANGE;
-        return String.format(LAST_SALE, Formats.money(receipt.totalCents())) + credit + change;
+        lastReceipt.ifPresent(receipt -> lastSaleVBox.getChildren().setAll(buildReceiptBody(receipt)));
     }
 
     private Node buildLineRow(CartLine line, RowState state) {
@@ -754,20 +797,17 @@ public final class CheckoutSectionController implements SectionController {
                 ? Nodes.icon(Icon.ARROW_RIGHT, MARKER_SIZE, ACCENT_ICON)
                 : Nodes.label(String.valueOf(state.number()), ROW_NUMBER);
         String price = Formats.money(product.salePriceCents());
-        VBox names = Nodes.column(
-                ROW_MAIN,
-                Nodes.label(product.name(), T18, BOLD),
-                Nodes.label(String.format(product.isSoldByWeight() ? PER_KILO : EACH, price), T15, MEDIUM, INK2));
+        HBox names = Nodes.row(ROW_MAIN_LINE, Nodes.label(product.name(), T18, BOLD, SHORTENS));
         if (product.stockMilli() - cart.quantityOf(product.id()) < 0) {
-            Label warningChip = Nodes.label(NO_STOCK_RECORDED, CHIP);
-            warningChip.setGraphic(Nodes.icon(Icon.WARNING, CHIP_ICON_SIZE, WARNING_ICON));
-            names.getChildren().add(warningChip);
+            IconView warningIcon = Nodes.icon(Icon.WARNING, WARNING_ICON_SIZE, WARNING_ICON);
+            Tooltip.install(warningIcon, new Tooltip(NO_STOCK_RECORDED));
+            names.getChildren().add(warningIcon);
         }
         return Nodes.row(
-                LIST_ROW,
+                LIST_ROW_COMPACT,
                 Nodes.row(ROW_MARKER, marker),
-                PhotoView.of(workspace.photos().find(product.imageFile()), ROW_PHOTO_SIZE),
                 Nodes.growing(names),
+                Nodes.label(String.format(product.isSoldByWeight() ? PER_KILO : EACH, price), T15, MEDIUM, INK2, ROW_UNIT_PRICE),
                 buildQuantityControls(line, state.index()),
                 Nodes.label(Formats.money(line.totalCents()), T19, MONO, BOLD, LINE_AMOUNT),
                 iconButton(Icon.TRASH, REMOVE, () -> removeLine(state.index())));
@@ -808,8 +848,16 @@ public final class CheckoutSectionController implements SectionController {
     }
 
     private void removeLine(int lineIndex) {
+        CartLine line = cart.lines().get(lineIndex);
+        removedLine = Optional.of(line);
+        removedLineIndex = lineIndex;
         cart.remove(lineIndex);
         keepOpenSale();
         refresh(Math.min(lineIndex, cart.size() - 1));
+        workspace.showNotice(BannerKind.INFO, String.format(REMOVED_TITLE, line.product().name()), REMOVED_TEXT);
+    }
+
+    private String keycap(ShortcutAction action) {
+        return Keycaps.of(managers.shortcuts().current().keyOf(action));
     }
 }

@@ -18,6 +18,26 @@ public final class SaleFigures {
         return Amounts.forQuantity(line.unitCostCents(), line.remainingMilli());
     }
 
+    public static boolean hasCost(SaleLineDTO line) {
+        return line.unitCostCents() > 0;
+    }
+
+    public static long profitCents(SaleLineDTO line) {
+        return hasCost(line) ? netCents(line) - netCostCents(line) : 0;
+    }
+
+    public static long uncostedCents(SaleLineDTO line) {
+        return hasCost(line) ? 0 : netCents(line);
+    }
+
+    public static long profitCents(SaleDTO sale) {
+        return sale.lines().stream().mapToLong(SaleFigures::profitCents).sum();
+    }
+
+    public static long uncostedCents(SaleDTO sale) {
+        return sale.lines().stream().mapToLong(SaleFigures::uncostedCents).sum();
+    }
+
     public static long netCents(SaleDTO sale) {
         return sale.lines().stream().mapToLong(SaleFigures::netCents).sum();
     }

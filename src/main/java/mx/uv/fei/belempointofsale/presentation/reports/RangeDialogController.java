@@ -43,6 +43,7 @@ public final class RangeDialogController implements OverlayDialog {
     private static final int ONE_DAY = 1;
     private static final int ONE_WEEK = 1;
     private static final int ONE_MONTH = 1;
+    private static final int NO_STEP = 0;
     private static final String DAY_SINGULAR = "día";
     private static final String DAY_PLURAL = "días";
     private static final String CHOSEN_RANGE = "%s · %s";
@@ -55,6 +56,7 @@ public final class RangeDialogController implements OverlayDialog {
     private LocalDate cursorDay;
     private Optional<LocalDate> pendingFirstDay = Optional.empty();
     private ReportRange chosenRange;
+    private boolean isRangeJustCompleted;
     private Consumer<ReportRange> rangeChosenListener;
 
     @FXML
@@ -93,20 +95,37 @@ public final class RangeDialogController implements OverlayDialog {
     public void handleKeyPressed(KeyEvent event) {
         KeyCode keyCode = event.getCode();
         boolean isHandled = true;
+        long sideStep = event.isShortcutDown() ? NO_STEP : ONE_DAY;
+        long monthStep = event.isShortcutDown() ? ONE_MONTH : NO_STEP;
         switch (keyCode) {
-            case LEFT -> moveCursor(cursorDay.minusDays(ONE_DAY));
-            case RIGHT -> moveCursor(cursorDay.plusDays(ONE_DAY));
+            case LEFT -> moveCursor(cursorDay.minusDays(sideStep).minusMonths(monthStep));
+            case RIGHT -> moveCursor(cursorDay.plusDays(sideStep).plusMonths(monthStep));
             case UP -> moveCursor(cursorDay.minusWeeks(ONE_WEEK));
             case DOWN -> moveCursor(cursorDay.plusWeeks(ONE_WEEK));
             case PAGE_UP -> moveCursor(cursorDay.minusMonths(ONE_MONTH));
             case PAGE_DOWN -> moveCursor(cursorDay.plusMonths(ONE_MONTH));
-            case ENTER -> markDay(cursorDay);
+            case ENTER -> markOrApply();
             case F12 -> apply();
             case ESCAPE -> workspace.closeDialog();
             default -> isHandled = false;
         }
         if (isHandled) {
             event.consume();
+        }
+    }
+
+    @Override
+    public void handleShortcutKey(KeyCode keyCode) {
+        if (keyCode == KeyCode.H) {
+            moveCursor(today);
+        }
+    }
+
+    private void markOrApply() {
+        if (isRangeJustCompleted) {
+            apply();
+        } else {
+            markDay(cursorDay);
         }
     }
 
@@ -132,6 +151,7 @@ public final class RangeDialogController implements OverlayDialog {
 
     private void moveCursor(LocalDate requestedDay) {
         cursorDay = requestedDay.isAfter(today) ? today : requestedDay;
+        isRangeJustCompleted = false;
         shownMonth = YearMonth.from(cursorDay);
         refresh();
     }
@@ -141,9 +161,11 @@ public final class RangeDialogController implements OverlayDialog {
         if (pendingFirstDay.isPresent()) {
             chosenRange = ReportRange.between(pendingFirstDay.get(), day);
             pendingFirstDay = Optional.empty();
+            isRangeJustCompleted = true;
         } else {
             chosenRange = ReportRange.between(day, day);
             pendingFirstDay = Optional.of(day);
+            isRangeJustCompleted = false;
         }
         refresh();
     }

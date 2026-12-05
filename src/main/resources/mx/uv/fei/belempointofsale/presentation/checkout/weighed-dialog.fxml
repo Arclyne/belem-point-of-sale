@@ -9,7 +9,7 @@
 <?import mx.uv.fei.belempointofsale.presentation.control.FormField?>
 <?import mx.uv.fei.belempointofsale.presentation.control.ValueRow?>
 
-<DialogFrame title="Producto por kilo" icon="SCALE" maxWidth="580" prefWidth="580" xmlns="http://javafx.com/javafx"
+<DialogFrame title="Producto por kilo" icon="SCALE" maxWidth="690" prefWidth="690" xmlns="http://javafx.com/javafx"
              xmlns:fx="http://javafx.com/fxml"
              fx:controller="mx.uv.fei.belempointofsale.presentation.checkout.WeighedDialogController">
     <VBox>

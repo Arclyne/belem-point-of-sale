@@ -89,7 +89,13 @@ public final class SqliteSaleDAO implements SaleDAO {
             INSERT INTO sale_return_line (sale_return_id, sale_line_id, quantity_milli, amount_cents)
             VALUES (?, ?, ?, ?)
             """;
+    private static final String SQL_SUM_CREDIT_RETURNED_BETWEEN = """
+            SELECT COALESCE(SUM(credit_reduced_cents), 0) AS credit_reduced_cents
+            FROM sale_return
+            WHERE returned_at >= ? AND returned_at < ?
+            """;
     private static final String SALE_ID_COLUMN = "sale_id";
+    private static final long NO_CENTS = 0;
     private static final String INSERT_FAILED_MESSAGE = "Could not save the sale";
     private static final String READ_FAILED_MESSAGE = "Could not read the sales";
     private static final String RETURN_FAILED_MESSAGE = "Could not save the return of the sale ";
@@ -122,6 +128,22 @@ public final class SqliteSaleDAO implements SaleDAO {
     @Override
     public void insertReturn(ReturnDraft draft) throws DataAccessException {
         session.write(RETURN_FAILED_MESSAGE + draft.saleId(), connection -> insertSaleReturn(connection, draft));
+    }
+
+    @Override
+    public long sumCreditReturnedBetween(LocalDateTime fromInclusive, LocalDateTime toExclusive)
+            throws DataAccessException {
+        String fromText = SqlDateTime.toText(fromInclusive);
+        String toText = SqlDateTime.toText(toExclusive);
+        return session.read(READ_FAILED_MESSAGE, connection -> readCreditReturned(connection, fromText, toText));
+    }
+
+    private long readCreditReturned(Connection connection, String fromText, String toText) throws SQLException {
+        return SqlStatement.of(connection, SQL_SUM_CREDIT_RETURNED_BETWEEN)
+                .with(fromText)
+                .with(toText)
+                .first(resultSet -> resultSet.getLong(CREDIT_REDUCED_CENTS_COLUMN))
+                .orElse(NO_CENTS);
     }
 
     private long insertSale(Connection connection, SaleDraft draft) throws SQLException {

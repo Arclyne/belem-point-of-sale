@@ -27,7 +27,7 @@
     <BannerView fx:id="errorBannerView"/>
     <VBox fx:id="totalsVBox" styleClass="box-neutral, totals"/>
     <footer>
-        <ActionButton label="Todo" shortcut="F1" onAction="#onReturnAllAction"/>
+        <ActionButton label="Todo" shortcut="Ctrl 1" onAction="#onReturnAllAction"/>
         <Region HBox.hgrow="ALWAYS"/>
         <ActionButton label="Volver" shortcut="Esc" onAction="#onBackAction"/>
         <ActionButton fx:id="returnActionButton" label="Devolver" shortcut="Enter" styleClass="primary, wide"

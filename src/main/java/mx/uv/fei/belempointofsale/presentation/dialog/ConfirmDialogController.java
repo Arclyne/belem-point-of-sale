@@ -47,12 +47,17 @@ public final class ConfirmDialogController implements OverlayDialog {
 
     @Override
     public void handleKeyPressed(KeyEvent event) {
-        if (request.confirm().keys().contains(event.getCode())) {
+        handleShortcutKey(event.getCode());
+        event.consume();
+    }
+
+    @Override
+    public void handleShortcutKey(KeyCode keyCode) {
+        if (request.confirm().keys().contains(keyCode)) {
             onConfirmAction();
-        } else if (request.cancel().keys().contains(event.getCode()) || event.getCode() == KeyCode.ESCAPE) {
+        } else if (request.cancel().keys().contains(keyCode) || keyCode == KeyCode.ESCAPE) {
             onCancelAction();
         }
-        event.consume();
     }
 
     @FXML

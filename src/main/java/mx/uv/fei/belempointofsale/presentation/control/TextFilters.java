@@ -11,6 +11,9 @@ public final class TextFilters {
 
     private static final String DIGITS_PATTERN = "\\d{0,%d}";
     private static final String DECIMAL_PATTERN = "\\d{0,%d}(\\.\\d{0,%d})?";
+    private static final String BARCODE_PATTERN = "[A-Za-z0-9._-]{0,%d}";
+    private static final char COMMA = ',';
+    private static final char POINT = '.';
 
     private TextFilters() {
     }
@@ -19,7 +22,11 @@ public final class TextFilters {
         String pattern = maxDecimals == 0
                 ? String.format(DIGITS_PATTERN, maxIntegerDigits)
                 : String.format(DECIMAL_PATTERN, maxIntegerDigits, maxDecimals);
-        return new TextFormatter<>(accepting(Pattern.compile(pattern)));
+        return new TextFormatter<>(acceptingWithPoint(Pattern.compile(pattern)));
+    }
+
+    public static TextFormatter<String> barcode(int maxLength) {
+        return new TextFormatter<>(accepting(Pattern.compile(String.format(BARCODE_PATTERN, maxLength))));
     }
 
     public static TextFormatter<String> digits(int maxLength) {
@@ -28,6 +35,15 @@ public final class TextFilters {
 
     public static TextFormatter<String> maxLength(int maxLength) {
         return new TextFormatter<>(change -> change.getControlNewText().length() <= maxLength ? change : null);
+    }
+
+    private static UnaryOperator<Change> acceptingWithPoint(Pattern pattern) {
+        return change -> pattern.matcher(withPoint(change).getControlNewText()).matches() ? change : null;
+    }
+
+    private static Change withPoint(Change change) {
+        change.setText(change.getText().replace(COMMA, POINT));
+        return change;
     }
 
     private static UnaryOperator<Change> accepting(Pattern pattern) {

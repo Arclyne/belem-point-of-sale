@@ -60,6 +60,6 @@
                       onAction="#onDeactivateAction"/>
         <Region HBox.hgrow="ALWAYS"/>
         <ActionButton label="Cancelar" shortcut="Esc" onAction="#onCancelAction"/>
-        <ActionButton label="Guardar" shortcut="F12" styleClass="primary, wide" onAction="#onSaveAction"/>
+        <ActionButton label="Guardar" shortcut="F12 · Ctrl Enter" styleClass="primary, wide" onAction="#onSaveAction"/>
     </footer>
 </DialogFrame>

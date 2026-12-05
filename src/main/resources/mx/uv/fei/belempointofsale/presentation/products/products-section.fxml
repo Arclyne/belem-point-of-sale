@@ -21,23 +21,14 @@
                 <TextField fx:id="searchTextField" promptText="Busca por nombre o escanea el código"
                            accessibleText="Buscar producto" HBox.hgrow="ALWAYS"/>
             </HBox>
-            <ActionButton label="Importar" shortcut="F8" icon="UPLOAD" styleClass="collapsible"
-                          accessibleText="Importar productos desde Excel" onAction="#onImportAction"/>
-        </HBox>
-        <HBox styleClass="toolbar">
             <ChoiceBar fx:id="filterChoiceBar"/>
             <Label styleClass="keycap, toolbar-hint" text="Tab"/>
-            <Region HBox.hgrow="ALWAYS"/>
-            <ActionButton label="Recibir pedido" shortcut="F7" icon="BOX" styleClass="collapsible"
-                          onAction="#onReceivePurchaseAction"/>
-            <ActionButton label="Nuevo producto" shortcut="F6" icon="PLUS" styleClass="primary, collapsible"
-                          onAction="#onNewProductAction"/>
         </HBox>
         <BannerView fx:id="noteBannerView"/>
         <VBox styleClass="list-card" VBox.vgrow="ALWAYS">
             <HBox styleClass="list-header">
                 <Label styleClass="header-number" text="#"/>
-                <Label styleClass="header-photo"/>
+                <Label styleClass="header-photo-small"/>
                 <Label fx:id="listTitleLabel" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
                 <Label styleClass="row-price" text="Precio"/>
                 <Label styleClass="row-stock" text="Existencias"/>
@@ -51,7 +42,16 @@
                 </VBox>
             </StackPane>
         </VBox>
-        <HBox fx:id="stripHBox" styleClass="action-strip"/>
+        <HBox styleClass="action-bar">
+            <HBox fx:id="selectionActionsHBox" styleClass="button-row"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <ActionButton fx:id="importActionButton" label="Importar" shortcut="F8" icon="UPLOAD" styleClass="collapsible"
+                          accessibleText="Importar productos desde Excel" onAction="#onImportAction"/>
+            <ActionButton fx:id="receiveActionButton" label="Recibir pedido" shortcut="F7" icon="BOX" styleClass="collapsible"
+                          onAction="#onReceivePurchaseAction"/>
+            <ActionButton fx:id="newProductActionButton" label="Nuevo producto" shortcut="F6" icon="PLUS" styleClass="primary, collapsible"
+                          onAction="#onNewProductAction"/>
+        </HBox>
     </VBox>
     <VBox fx:id="detailPanelVBox" styleClass="side-panel"/>
 </HBox>

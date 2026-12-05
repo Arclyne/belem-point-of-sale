@@ -10,10 +10,11 @@ public record TopProduct(
         SaleUnit saleUnit,
         long quantityMilli,
         long amountCents,
-        long costCents) {
+        long profitCents,
+        long uncostedCents) {
 
-    public long profitCents() {
-        return amountCents - costCents;
+    public boolean hasKnownProfit() {
+        return uncostedCents < amountCents || amountCents == 0;
     }
 
     TopProduct plus(TopProduct other) {
@@ -24,6 +25,7 @@ public record TopProduct(
                 saleUnit,
                 quantityMilli + other.quantityMilli,
                 amountCents + other.amountCents,
-                costCents + other.costCents);
+                profitCents + other.profitCents,
+                uncostedCents + other.uncostedCents);
     }
 }

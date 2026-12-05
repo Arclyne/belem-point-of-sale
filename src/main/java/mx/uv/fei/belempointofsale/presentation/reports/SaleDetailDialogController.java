@@ -61,6 +61,7 @@ public final class SaleDetailDialogController implements OverlayDialog {
     private static final String PAID = "Pagó";
     private static final String IN_CASH = "en efectivo";
     private static final String PROFIT = "Ganancia de esta venta";
+    private static final String PROFIT_PARTIAL = "Ganancia (parcial, hay productos sin costo)";
     private static final String RETURNED = "Devuelto";
     private static final String MINUS = "−";
     private static final String POSITION = "%d de %d";
@@ -212,8 +213,8 @@ public final class SaleDetailDialogController implements OverlayDialog {
             totals.add(ValueRow.of(PAID, IN_CASH, VALUE_ROW_TEXT));
         }
         totals.add(ValueRow.of(
-                PROFIT,
-                Formats.money(SaleFigures.netCents(shownSale) - SaleFigures.netCostCents(shownSale)),
+                SaleFigures.uncostedCents(shownSale) > 0 ? PROFIT_PARTIAL : PROFIT,
+                Formats.money(SaleFigures.profitCents(shownSale)),
                 VALUE_ROW_QUIET));
         if (returnedCents > 0) {
             totals.add(ValueRow.of(RETURNED, MINUS + Formats.money(returnedCents), VALUE_ROW_WARNING));

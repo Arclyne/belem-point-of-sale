@@ -1,6 +1,5 @@
 package mx.uv.fei.belempointofsale.presentation;
 
-import javafx.scene.input.KeyEvent;
 import javafx.stage.Window;
 import mx.uv.fei.belempointofsale.presentation.control.BannerKind;
 
@@ -15,9 +14,7 @@ public interface WorkspaceShell {
 
     void showNotice(BannerKind kind, String title, String text);
 
-    void dispatchKey(KeyEvent event);
-
-    void dispatchScan(String barcode);
+    void showStickyNotice(BannerKind kind, String title, String text);
 
     Window window();
 }

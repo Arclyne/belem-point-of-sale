@@ -56,7 +56,9 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
+import java.util.OptionalInt;
 
+import javafx.beans.binding.Bindings;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Label;
@@ -82,14 +84,17 @@ import mx.uv.fei.belempointofsale.logic.report.SalesBucket;
 import mx.uv.fei.belempointofsale.logic.report.SalesReport;
 import mx.uv.fei.belempointofsale.logic.report.TopProduct;
 import mx.uv.fei.belempointofsale.logic.sale.SaleFigures;
+import mx.uv.fei.belempointofsale.logic.shortcut.ShortcutAction;
 import mx.uv.fei.belempointofsale.presentation.Managers;
 import mx.uv.fei.belempointofsale.presentation.SectionController;
 import mx.uv.fei.belempointofsale.presentation.Workspace;
 import mx.uv.fei.belempointofsale.presentation.control.ActionButton;
 import mx.uv.fei.belempointofsale.presentation.control.ChoiceBar;
+import mx.uv.fei.belempointofsale.presentation.control.Keycaps;
 import mx.uv.fei.belempointofsale.presentation.control.ListViews;
 import mx.uv.fei.belempointofsale.presentation.control.Nodes;
 import mx.uv.fei.belempointofsale.presentation.control.PhotoView;
+import mx.uv.fei.belempointofsale.presentation.control.QuickKeys;
 import mx.uv.fei.belempointofsale.presentation.control.RowState;
 import mx.uv.fei.belempointofsale.presentation.control.StatTile;
 import mx.uv.fei.belempointofsale.presentation.credit.CustomerTexts;
@@ -103,10 +108,8 @@ public final class ReportsSectionController implements SectionController {
     private static final List<String> TAB_TITLES =
             List.of("Resumen", "Más vendidos", "Ventas", "Por agotarse", "Deudores");
     private static final List<String> TAB_SHORTCUTS = List.of("1", "2", "3", "4", "5");
-    private static final List<KeyCode> TAB_KEYS =
-            List.of(KeyCode.DIGIT1, KeyCode.DIGIT2, KeyCode.DIGIT3, KeyCode.DIGIT4, KeyCode.DIGIT5);
-    private static final List<KeyCode> TAB_KEYPAD_KEYS =
-            List.of(KeyCode.NUMPAD1, KeyCode.NUMPAD2, KeyCode.NUMPAD3, KeyCode.NUMPAD4, KeyCode.NUMPAD5);
+    private static final List<KeyCode> STEP_KEYS = List.of(KeyCode.D, KeyCode.S, KeyCode.M, KeyCode.R);
+    private static final List<String> STEP_SHORTCUTS = List.of("D", "S", "M", "R");
     private static final List<String> STEP_TITLES = List.of("Día", "Semana", "Mes", "Rango…");
     private static final List<RangeStep> STEPS =
             List.of(RangeStep.DAY, RangeStep.WEEK, RangeStep.MONTH, RangeStep.SPAN);
@@ -121,7 +124,7 @@ public final class ReportsSectionController implements SectionController {
     private static final int MAX_SHOWN_SALES = 200;
     private static final int MAX_NAMED_ARTICLES = 3;
     private static final int MAX_LABELED_BARS = 8;
-    private static final double MAX_BAR_HEIGHT = 150;
+    private static final double MAX_BAR_SHARE = 0.72;
     private static final double MIN_BAR_HEIGHT = 3;
     private static final double ROW_PHOTO_SIZE = 44;
     private static final double MARKER_SIZE = 22;
@@ -149,6 +152,9 @@ public final class ReportsSectionController implements SectionController {
     private static final String SALE_PLURAL = "ventas";
     private static final String PROFIT = "Ganancia";
     private static final String PROFIT_SHARE = "%d %% de lo vendido";
+    private static final String PROFIT_PARTIAL = "Ganancia (parcial)";
+    private static final String PROFIT_WITHOUT_COST = "Faltan %s vendidos sin costo";
+    private static final String PROFIT_UNKNOWN = "Sin costo";
     private static final String AVERAGE_SALE = "Venta promedio";
     private static final String NO_AVERAGE = "—";
     private static final String PER_CUSTOMER = "por cliente";
@@ -171,7 +177,7 @@ public final class ReportsSectionController implements SectionController {
     private static final String SEE_DETAIL = "ver el detalle de la venta elegida";
     private static final String ENTER = "Enter";
     private static final String NO_LOW_STOCK = "Ningún producto está por agotarse.";
-    private static final String RESTOCK_NOTE = "Para surtir: Productos (F2) → Recibir pedido (F7).";
+    private static final String RESTOCK_NOTE = "Para surtir: Productos (%s) → Recibir pedido (%s).";
     private static final String NO_SUPPLIER = "—";
     private static final String CHIP_LOW = "Por agotarse";
     private static final String CHIP_OUT = "Sin existencias";
@@ -220,6 +226,7 @@ public final class ReportsSectionController implements SectionController {
         tabChoiceBar.setShortcuts(TAB_SHORTCUTS);
         tabChoiceBar.setOnChoice(_ -> showReport());
         periodChoiceBar.setOptions(STEP_TITLES);
+        periodChoiceBar.setShortcuts(STEP_SHORTCUTS);
         periodChoiceBar.setOnChoice(this::choosePeriod);
     }
 
@@ -233,11 +240,7 @@ public final class ReportsSectionController implements SectionController {
         KeyCode keyCode = event.getCode();
         boolean isPeriodReport = tabChoiceBar.selectedIndex() <= SALES_TAB;
         boolean isHandled = true;
-        if (TAB_KEYS.contains(keyCode)) {
-            tabChoiceBar.choose(TAB_KEYS.indexOf(keyCode));
-        } else if (TAB_KEYPAD_KEYS.contains(keyCode)) {
-            tabChoiceBar.choose(TAB_KEYPAD_KEYS.indexOf(keyCode));
-        } else if (isPeriodReport && keyCode == KeyCode.RIGHT) {
+        if (isPeriodReport && keyCode == KeyCode.RIGHT) {
             onNextRangeAction();
         } else if (isPeriodReport && keyCode == KeyCode.LEFT) {
             onPreviousRangeAction();
@@ -254,6 +257,19 @@ public final class ReportsSectionController implements SectionController {
         }
         if (isHandled) {
             event.consume();
+        }
+    }
+
+    @Override
+    public void handleShortcutKey(KeyCode keyCode) {
+        OptionalInt tabIndex = QuickKeys.indexOf(keyCode);
+        boolean isPeriodReport = tabChoiceBar.selectedIndex() <= SALES_TAB;
+        if (tabIndex.isPresent()) {
+            tabChoiceBar.choose(tabIndex.getAsInt());
+        } else if (isPeriodReport && STEP_KEYS.contains(keyCode)) {
+            periodChoiceBar.choose(STEP_KEYS.indexOf(keyCode));
+        } else if (isPeriodReport && keyCode == KeyCode.H) {
+            onTodayAction();
         }
     }
 
@@ -356,12 +372,7 @@ public final class ReportsSectionController implements SectionController {
         content.add(Nodes.row(
                 KPI_ROW,
                 new StatTile(SOLD, Formats.money(soldCents), Formats.count(saleCount, SALE_SINGULAR, SALE_PLURAL)),
-                new StatTile(
-                        PROFIT,
-                        Formats.money(report.profitCents()),
-                        soldCents > 0
-                                ? String.format(PROFIT_SHARE, Amounts.percentOf(report.profitCents(), soldCents))
-                                : NOTHING),
+                buildProfitTile(report),
                 new StatTile(
                         AVERAGE_SALE, saleCount > 0 ? Formats.money(report.averageSaleCents()) : NO_AVERAGE, PER_CUSTOMER),
                 new StatTile(CREDIT, Formats.money(report.creditCents()), OF_SOLD)));
@@ -383,6 +394,17 @@ public final class ReportsSectionController implements SectionController {
         return content;
     }
 
+    private StatTile buildProfitTile(SalesReport report) {
+        String note = NOTHING;
+        if (report.isProfitPartial()) {
+            note = String.format(PROFIT_WITHOUT_COST, Formats.money(report.uncostedCents()));
+        } else if (report.costedCents() > 0) {
+            note = String.format(PROFIT_SHARE, Amounts.percentOf(report.profitCents(), report.costedCents()));
+        }
+        return new StatTile(
+                report.isProfitPartial() ? PROFIT_PARTIAL : PROFIT, Formats.money(report.profitCents()), note);
+    }
+
     private Node buildChart(SalesReport report) {
         List<SalesBucket> buckets = report.buckets();
         long highestCents = buckets.stream().mapToLong(SalesBucket::cents).max().orElse(0);
@@ -393,8 +415,9 @@ public final class ReportsSectionController implements SectionController {
             boolean isHighest = bucket.cents() == highestCents && highestCents > 0;
             Region bar = new Region();
             bar.getStyleClass().add(isHighest ? CHART_BAR_HIGHEST : CHART_BAR);
-            double barHeight = highestCents == 0 ? 0 : MAX_BAR_HEIGHT * bucket.cents() / highestCents;
-            bar.setPrefHeight(bucket.cents() > 0 ? Math.max(MIN_BAR_HEIGHT, barHeight) : 0);
+            double barShare = highestCents == 0 ? 0 : MAX_BAR_SHARE * bucket.cents() / highestCents;
+            double minBarHeight = bucket.cents() > 0 ? MIN_BAR_HEIGHT : 0;
+            bar.prefHeightProperty().bind(Bindings.max(minBarHeight, bars.heightProperty().multiply(barShare)));
             bar.setMinHeight(Region.USE_PREF_SIZE);
             bar.setMaxHeight(Region.USE_PREF_SIZE);
             String value = bucket.cents() > 0 && (hasLabelOnEveryBar || isHighest)
@@ -468,7 +491,9 @@ public final class ReportsSectionController implements SectionController {
                 Nodes.growing(Nodes.column(ROW_MAIN, Nodes.label(product.name(), T18, BOLD), shareBar)),
                 Nodes.label(Formats.quantity(product.saleUnit(), product.quantityMilli()), T17, MONO, BOLD, TOP_QUANTITY),
                 Nodes.label(Formats.money(product.amountCents()), T18, MONO, BOLD, TOP_SOLD),
-                Nodes.label(Formats.money(product.profitCents()), T16, MONO, SEMIBOLD, INK2, TOP_PROFIT));
+                Nodes.label(
+                        product.hasKnownProfit() ? Formats.money(product.profitCents()) : PROFIT_UNKNOWN,
+                        T16, MONO, SEMIBOLD, INK2, TOP_PROFIT));
     }
 
     private List<Node> buildSales(SalesReport report, int selectedRow) {
@@ -550,7 +575,10 @@ public final class ReportsSectionController implements SectionController {
                                     Nodes.label(STOCK_HEADER, LOW_STOCK),
                                     Nodes.label(MINIMUM_HEADER, LOW_STOCK)),
                             listView),
-                    note(RESTOCK_NOTE));
+                    note(String.format(
+                            RESTOCK_NOTE,
+                            keycap(ShortcutAction.OPEN_PRODUCTS),
+                            keycap(ShortcutAction.RECEIVE_PURCHASE))));
         }
         return content;
     }
@@ -619,5 +647,9 @@ public final class ReportsSectionController implements SectionController {
 
     private Node listCard(Node header, ListView<?> listView) {
         return Nodes.growing(Nodes.column(LIST_CARD, header, Nodes.growing(listView)));
+    }
+
+    private String keycap(ShortcutAction action) {
+        return Keycaps.of(managers.shortcuts().current().keyOf(action));
     }
 }

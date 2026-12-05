@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.VBox?>
+<?import mx.uv.fei.belempointofsale.presentation.control.ActionButton?>
+<?import mx.uv.fei.belempointofsale.presentation.control.DialogFrame?>
+
+<DialogFrame fx:id="dialogFrame" title="Atajos de teclado" icon="GEAR" maxWidth="660" prefWidth="660"
+             xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+             fx:controller="mx.uv.fei.belempointofsale.presentation.ShortcutsDialogController">
+    <Label styleClass="dialog-note" wrapText="true" minHeight="-Infinity"
+           text="Elige una acción con las flechas y aprieta Enter para cambiar su tecla. Se puede usar de F1 a F12, o Ctrl con una letra. Los números, las letras solas y Enter no, porque los escribe el lector."/>
+    <VBox fx:id="rowsVBox" styleClass="shortcut-rows"/>
+    <footer>
+        <ActionButton fx:id="resetActionButton" label="Volver a los de fábrica" shortcut="R"
+                      onAction="#onResetAction"/>
+        <ActionButton label="Listo" shortcut="Esc" styleClass="primary" onAction="#onCloseAction"/>
+    </footer>
+</DialogFrame>

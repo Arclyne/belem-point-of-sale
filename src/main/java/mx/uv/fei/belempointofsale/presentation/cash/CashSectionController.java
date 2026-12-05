@@ -38,11 +38,14 @@ import mx.uv.fei.belempointofsale.dto.CashMovementDTO;
 import mx.uv.fei.belempointofsale.dto.CashMovementKind;
 import mx.uv.fei.belempointofsale.logic.OperationFailedException;
 import mx.uv.fei.belempointofsale.logic.cash.CashStatus;
+import mx.uv.fei.belempointofsale.logic.shortcut.ShortcutAction;
 import mx.uv.fei.belempointofsale.presentation.Managers;
 import mx.uv.fei.belempointofsale.presentation.SectionController;
 import mx.uv.fei.belempointofsale.presentation.Workspace;
+import mx.uv.fei.belempointofsale.presentation.control.ActionButton;
 import mx.uv.fei.belempointofsale.presentation.control.BannerKind;
 import mx.uv.fei.belempointofsale.presentation.control.BannerView;
+import mx.uv.fei.belempointofsale.presentation.control.Keycaps;
 import mx.uv.fei.belempointofsale.presentation.control.Nodes;
 import mx.uv.fei.belempointofsale.presentation.format.DateLabels;
 import mx.uv.fei.belempointofsale.presentation.format.Formats;
@@ -115,6 +118,9 @@ public final class CashSectionController implements SectionController {
     @FXML
     private VBox countsVBox;
 
+    @FXML
+    private ActionButton withdrawActionButton;
+
     public CashSectionController(Managers managers, Workspace workspace) {
         this.managers = managers;
         this.workspace = workspace;
@@ -122,6 +128,7 @@ public final class CashSectionController implements SectionController {
 
     @Override
     public void activate() {
+        withdrawActionButton.setShortcut(keycap(ShortcutAction.WITHDRAW_CASH));
         try {
             status = managers.cash().findStatus();
             Nodes.setShown(firstCountVBox, status.isEmpty());
@@ -141,7 +148,7 @@ public final class CashSectionController implements SectionController {
         boolean isHandled = true;
         switch (event.getCode()) {
             case ENTER, F12 -> onCountAction();
-            case F6 -> onWithdrawAction();
+            case F7 -> onWithdrawAction();
             case ESCAPE -> noteBannerView.hide();
             default -> isHandled = false;
         }
@@ -170,11 +177,11 @@ public final class CashSectionController implements SectionController {
     private void onCounted(CashCountDTO count) {
         String counted = Formats.money(count.countedCents());
         if (count.isFirst()) {
-            noteBannerView.show(BannerKind.OK, String.format(FIRST_COUNT_NOTE, counted), FIRST_COUNT_TEXT);
+            workspace.showNotice(BannerKind.OK, String.format(FIRST_COUNT_NOTE, counted), FIRST_COUNT_TEXT);
         } else if (count.differenceCents() == 0) {
-            noteBannerView.show(BannerKind.OK, String.format(EXACT_COUNT_NOTE, counted), NOTHING);
+            workspace.showNotice(BannerKind.OK, String.format(EXACT_COUNT_NOTE, counted), NOTHING);
         } else {
-            noteBannerView.show(
+            workspace.showNotice(
                     BannerKind.OK,
                     String.format(UNEVEN_COUNT_NOTE, CashTexts.difference(count.differenceCents()), counted),
                     UNEVEN_COUNT_TEXT);
@@ -183,7 +190,7 @@ public final class CashSectionController implements SectionController {
 
     private void onWithdrawn(long amountCents, String note) {
         long expectedCents = status.map(CashStatus::expectedCents).orElse(NO_CASH);
-        noteBannerView.show(
+        workspace.showNotice(
                 BannerKind.OK,
                 String.format(WITHDRAWN_NOTE, Formats.money(amountCents))
                         + (note.isEmpty() ? NOTHING : String.format(WITHDRAWN_REASON, note)),
@@ -303,5 +310,9 @@ public final class CashSectionController implements SectionController {
                 Nodes.label(
                         count.isFirst() ? FIRST_COUNT : CashTexts.difference(count.differenceCents()),
                         T14, BOLD, isEven ? ACCENT_DARK : WARNING_INK));
+    }
+
+    private String keycap(ShortcutAction action) {
+        return Keycaps.of(managers.shortcuts().current().keyOf(action));
     }
 }

@@ -1,12 +1,14 @@
 package mx.uv.fei.belempointofsale.presentation;
 
 import java.io.File;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.Optional;
 
-import javafx.scene.input.KeyEvent;
+import javafx.application.Platform;
+import javafx.stage.DirectoryChooser;
 import javafx.stage.FileChooser;
 import mx.uv.fei.belempointofsale.presentation.control.BannerKind;
 import mx.uv.fei.belempointofsale.presentation.control.ProductPhotos;
@@ -29,6 +31,10 @@ public final class Workspace {
     private static final String SPREADSHEET_FILTER_NAME = "Excel (.xlsx)";
     private static final String[] SPREADSHEET_FILE_PATTERNS = {"*.xlsx", "*.XLSX"};
     private static final String TEMPLATE_FILE_NAME = "Plantilla de productos.xlsx";
+    private static final String BACKUP_FOLDER_CHOOSER_TITLE = "Elegir la memoria USB o carpeta para el respaldo";
+    private static final String BACKUP_FILE_CHOOSER_TITLE = "Elegir el respaldo que se va a restaurar";
+    private static final String BACKUP_FILTER_NAME = "Respaldos del punto de venta (.db)";
+    private static final String[] BACKUP_FILE_PATTERNS = {"*.db", "*.DB"};
 
     private final ViewLoader viewLoader;
     private final ProductPhotos photos;
@@ -85,17 +91,13 @@ public final class Workspace {
         shell.showNotice(kind, title, text);
     }
 
+    public void showStickyNotice(BannerKind kind, String title, String text) {
+        shell.showStickyNotice(kind, title, text);
+    }
+
     public void reportFailure(String logMessage, Exception cause) {
         LOG.error(logMessage, cause);
         shell.showNotice(BannerKind.DANGER, FAILURE_TITLE, FAILURE_TEXT);
-    }
-
-    public void dispatchKey(KeyEvent event) {
-        shell.dispatchKey(event);
-    }
-
-    public void dispatchScan(String barcode) {
-        shell.dispatchScan(barcode);
     }
 
     public Optional<Path> chooseImageFile() {
@@ -114,6 +116,26 @@ public final class Workspace {
         FileChooser fileChooser = spreadsheetChooser(TEMPLATE_CHOOSER_TITLE);
         fileChooser.setInitialFileName(TEMPLATE_FILE_NAME);
         return Optional.ofNullable(fileChooser.showSaveDialog(shell.window())).map(File::toPath);
+    }
+
+    public Optional<Path> chooseBackupFolder() {
+        DirectoryChooser directoryChooser = new DirectoryChooser();
+        directoryChooser.setTitle(BACKUP_FOLDER_CHOOSER_TITLE);
+        return Optional.ofNullable(directoryChooser.showDialog(shell.window())).map(File::toPath);
+    }
+
+    public Optional<Path> chooseBackupFile(Path startingFolder) {
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle(BACKUP_FILE_CHOOSER_TITLE);
+        fileChooser.getExtensionFilters().add(new FileChooser.ExtensionFilter(BACKUP_FILTER_NAME, BACKUP_FILE_PATTERNS));
+        if (Files.isDirectory(startingFolder)) {
+            fileChooser.setInitialDirectory(startingFolder.toFile());
+        }
+        return Optional.ofNullable(fileChooser.showOpenDialog(shell.window())).map(File::toPath);
+    }
+
+    public void exitApplication() {
+        Platform.exit();
     }
 
     private static FileChooser spreadsheetChooser(String title) {

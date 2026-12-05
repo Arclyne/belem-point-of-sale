@@ -2,18 +2,19 @@ package mx.uv.fei.belempointofsale.presentation.products;
 
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.ACCENT_ICON;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.BOLD;
-import static mx.uv.fei.belempointofsale.presentation.control.Styles.BUTTON_ROW;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.CHIP;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.CHIP_NEUTRAL;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.DETAIL_HEAD;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.DETAIL_NAMES;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.INK;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.INK2;
+import static mx.uv.fei.belempointofsale.presentation.control.Styles.LIST_ROW_COMPACT;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.MEDIUM;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.MONO;
+import static mx.uv.fei.belempointofsale.presentation.control.Styles.NOWRAP;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.PANEL_EMPTY;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.PRIMARY;
-import static mx.uv.fei.belempointofsale.presentation.control.Styles.ROW_MAIN;
+import static mx.uv.fei.belempointofsale.presentation.control.Styles.ROW_MAIN_LINE;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.ROW_MARKER;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.ROW_NUMBER;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.ROW_PRICE;
@@ -23,6 +24,7 @@ import static mx.uv.fei.belempointofsale.presentation.control.Styles.SHORTENS;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.STAT_ROW;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.STAT_VALUE_LARGE;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.T13;
+import static mx.uv.fei.belempointofsale.presentation.control.Styles.T14;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.T15;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.T17;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.T18;
@@ -52,6 +54,7 @@ import mx.uv.fei.belempointofsale.logic.barcode.Barcode;
 import mx.uv.fei.belempointofsale.logic.barcode.InvalidBarcodeException;
 import mx.uv.fei.belempointofsale.logic.product.ProductFilter;
 import mx.uv.fei.belempointofsale.logic.product.ProductSearch;
+import mx.uv.fei.belempointofsale.logic.shortcut.ShortcutAction;
 import mx.uv.fei.belempointofsale.logic.text.SearchText;
 import mx.uv.fei.belempointofsale.presentation.Managers;
 import mx.uv.fei.belempointofsale.presentation.SectionController;
@@ -60,6 +63,7 @@ import mx.uv.fei.belempointofsale.presentation.control.ActionButton;
 import mx.uv.fei.belempointofsale.presentation.control.BannerKind;
 import mx.uv.fei.belempointofsale.presentation.control.BannerView;
 import mx.uv.fei.belempointofsale.presentation.control.ChoiceBar;
+import mx.uv.fei.belempointofsale.presentation.control.Keycaps;
 import mx.uv.fei.belempointofsale.presentation.control.ListViews;
 import mx.uv.fei.belempointofsale.presentation.control.Nodes;
 import mx.uv.fei.belempointofsale.presentation.control.PhotoView;
@@ -83,7 +87,7 @@ public final class ProductsSectionController implements SectionController {
     private static final int FIRST_ROW = 0;
     private static final int NEXT = 1;
     private static final int PREVIOUS = -1;
-    private static final double ROW_PHOTO_SIZE = 44;
+    private static final double ROW_PHOTO_SIZE = 36;
     private static final double DETAIL_PHOTO_SIZE = 96;
     private static final double MARKER_SIZE = 22;
     private static final double CHIP_ICON_SIZE = 14;
@@ -100,7 +104,7 @@ public final class ProductsSectionController implements SectionController {
     private static final String CHIP_OUT = "Sin existencias";
     private static final String CHIP_INACTIVE = "Desactivado";
     private static final String NO_MATCH_TITLE = "Ningún producto coincide con «%s»";
-    private static final String NO_MATCH_TEXT = "Revisa el nombre o da de alta uno nuevo con F6";
+    private static final String NO_MATCH_TEXT = "Revisa el nombre o da de alta uno nuevo con %s";
     private static final String NO_LOW_STOCK_TITLE = "Ningún producto está por agotarse";
     private static final String NO_INACTIVE_TITLE = "No hay productos desactivados";
     private static final String NO_PRODUCTS_TITLE = "Todavía no hay productos";
@@ -118,11 +122,12 @@ public final class ProductsSectionController implements SectionController {
     private static final String MINIMUM = "Mínimo";
     private static final String MINIMUM_NOTE = "avisa al llegar aquí";
     private static final String EDIT = "Editar";
-    private static final String RECEIVE = "Recibir pedido";
-    private static final String RECEIVE_SHORT = "Pedido";
     private static final String ADJUST = "Ajustar";
     private static final String ACTIVATE = "Activar de nuevo";
-    private static final String ACTIVATE_NAMED = "Activar «%s»";
+    private static final String ACTIVATE_TITLE = "¿Activar «%s» de nuevo?";
+    private static final String ACTIVATE_MESSAGE = "Vuelve a salir al cobrar, con el precio y las existencias que tenía.";
+    private static final String ACTIVATE_YES = "Sí, activar";
+    private static final String ACTIVATE_NO = "No";
     private static final String INACTIVE_TITLE = "Producto desactivado";
     private static final String INACTIVE_TEXT = "No sale al cobrar. Sus ventas se conservan.";
     private static final String UNKNOWN_BARCODE_TITLE = "No hay ningún producto con el código %s";
@@ -146,13 +151,9 @@ public final class ProductsSectionController implements SectionController {
     private static final String PAID_YES = "Sí, de la caja";
     private static final String PAID_NO = "No";
     private static final String PAID_NOTE = "Pedido%s";
-    private static final String F6 = "F6";
-    private static final String F7 = "F7";
-    private static final String F9 = "F9";
     private static final String ENTER = "Enter";
     private static final String YES_KEYCAP = "S";
     private static final String NO_KEYCAP = "N";
-    private static final String LIST_ROW_STYLE_CLASS = "list-row";
     private static final String LOAD_FAILED_MESSAGE = "Could not load the products";
     private static final String ACTIVATE_FAILED_MESSAGE = "Could not activate the product";
     private static final String CASH_FAILED_MESSAGE = "Could not record the purchase paid from the cash drawer";
@@ -183,9 +184,16 @@ public final class ProductsSectionController implements SectionController {
     @FXML
     private Label emptyTextLabel;
     @FXML
-    private HBox stripHBox;
+    private HBox selectionActionsHBox;
     @FXML
     private VBox detailPanelVBox;
+
+    @FXML
+    private ActionButton importActionButton;
+    @FXML
+    private ActionButton receiveActionButton;
+    @FXML
+    private ActionButton newProductActionButton;
 
     public ProductsSectionController(Managers managers, Workspace workspace) {
         this.managers = managers;
@@ -203,6 +211,9 @@ public final class ProductsSectionController implements SectionController {
 
     @Override
     public void activate() {
+        importActionButton.setShortcut(keycap(ShortcutAction.IMPORT_PRODUCTS));
+        receiveActionButton.setShortcut(keycap(ShortcutAction.RECEIVE_PURCHASE));
+        newProductActionButton.setShortcut(keycap(ShortcutAction.NEW_PRODUCT));
         long selectedId = selectedProduct().map(ProductDTO::id).orElse(NO_PRODUCT);
         loadProducts();
         refresh(selectedId);
@@ -227,7 +238,7 @@ public final class ProductsSectionController implements SectionController {
             reveal(scannedProduct.get());
         } else {
             unknownBarcode = barcode;
-            ActionButton createButton = ActionButton.of(CREATE_WITH_BARCODE, F6);
+            ActionButton createButton = ActionButton.of(CREATE_WITH_BARCODE, keycap(ShortcutAction.NEW_PRODUCT));
             createButton.setIcon(Icon.PLUS);
             createButton.setOnAction(_ -> onNewProductAction());
             noteBannerView.show(BannerKind.WARNING, String.format(UNKNOWN_BARCODE_TITLE, barcode), NOTHING);
@@ -334,7 +345,7 @@ public final class ProductsSectionController implements SectionController {
         emptyIconView.setSize(EMPTY_ICON_SIZE);
         if (!query.isEmpty()) {
             emptyTitleLabel.setText(String.format(NO_MATCH_TITLE, query));
-            emptyTextLabel.setText(NO_MATCH_TEXT);
+            emptyTextLabel.setText(String.format(NO_MATCH_TEXT, keycap(ShortcutAction.NEW_PRODUCT)));
         } else if (filter() == ProductFilter.LOW_STOCK) {
             emptyTitleLabel.setText(NO_LOW_STOCK_TITLE);
             emptyTextLabel.setText(NOTHING);
@@ -384,8 +395,20 @@ public final class ProductsSectionController implements SectionController {
         if (product.isActive()) {
             openForm(ProductFormRequest.forEditing(product));
         } else {
-            activateProduct(product);
+            confirmActivation(product);
         }
+    }
+
+    private void confirmActivation(ProductDTO product) {
+        ConfirmRequest request = new ConfirmRequest(
+                String.format(ACTIVATE_TITLE, product.name()),
+                Icon.BOX,
+                ACTIVATE_MESSAGE,
+                List.of(),
+                new ConfirmChoice(ACTIVATE_YES, YES_KEYCAP, Set.of(KeyCode.S), ConfirmChoice.PRIMARY),
+                new ConfirmChoice(ACTIVATE_NO, ENTER, Set.of(KeyCode.ENTER), ConfirmChoice.HIGHLIGHTED));
+        Optional<ConfirmDialogController> confirmDialog = workspace.openDialog(ConfirmDialogController.VIEW);
+        confirmDialog.ifPresent(dialog -> dialog.open(request, () -> activateProduct(product)));
     }
 
     private void openForm(ProductFormRequest request) {
@@ -401,7 +424,7 @@ public final class ProductsSectionController implements SectionController {
     }
 
     private void showSavedNote(String title) {
-        noteBannerView.show(BannerKind.OK, title, NOTHING);
+        workspace.showNotice(BannerKind.OK, title, NOTHING);
     }
 
     private void onFormClosed(ProductFormOutcome outcome) {
@@ -417,8 +440,11 @@ public final class ProductsSectionController implements SectionController {
                 refresh(product.id());
                 showSavedNote(String.format(UPDATED_NOTE, product.name()));
             }
-            default -> noteBannerView.show(
-                    BannerKind.OK, String.format(DEACTIVATED_NOTE, product.name()), DEACTIVATED_TEXT);
+            default -> {
+                refresh(NO_PRODUCT);
+                workspace.showNotice(
+                        BannerKind.OK, String.format(DEACTIVATED_NOTE, product.name()), DEACTIVATED_TEXT);
+            }
         }
     }
 
@@ -433,7 +459,7 @@ public final class ProductsSectionController implements SectionController {
             loadProducts();
             filterChoiceBar.select(FILTERS.indexOf(ProductFilter.ALL));
             refresh(product.id());
-            noteBannerView.show(BannerKind.OK, String.format(ACTIVATED_NOTE, product.name()), ACTIVATED_TEXT);
+            workspace.showNotice(BannerKind.OK, String.format(ACTIVATED_NOTE, product.name()), ACTIVATED_TEXT);
         } catch (OperationFailedException e) {
             workspace.reportFailure(ACTIVATE_FAILED_MESSAGE, e);
         }
@@ -447,7 +473,7 @@ public final class ProductsSectionController implements SectionController {
                 PURCHASE_TEXT,
                 Formats.count(outcome.productCount(), PRODUCT_SINGULAR, PRODUCT_PLURAL),
                 Formats.money(outcome.totalCents()));
-        noteBannerView.show(BannerKind.OK, title, text);
+        workspace.showNotice(BannerKind.OK, title, text);
         if (outcome.totalCents() > 0 && isCashCounted()) {
             askIfPaidFromCash(outcome, supplierPart);
         }
@@ -479,7 +505,7 @@ public final class ProductsSectionController implements SectionController {
         try {
             managers.cash().withdraw(
                     outcome.totalCents(), String.format(PAID_NOTE, supplierPart), outcome.purchaseId());
-            noteBannerView.show(
+            workspace.showNotice(
                     BannerKind.OK,
                     String.format(PURCHASE_NOTE, supplierPart),
                     String.format(
@@ -496,20 +522,20 @@ public final class ProductsSectionController implements SectionController {
         Node marker = state.isSelected()
                 ? Nodes.icon(Icon.ARROW_RIGHT, MARKER_SIZE, ACCENT_ICON)
                 : Nodes.label(String.valueOf(state.number()), ROW_NUMBER);
-        VBox names = Nodes.column(
-                ROW_MAIN,
-                Nodes.label(product.name(), T18, BOLD),
-                Nodes.label(ProductTexts.categoryAndBarcode(product), T15, MEDIUM, INK2));
-        VBox price = Nodes.column(
+        HBox names = Nodes.row(
+                ROW_MAIN_LINE,
+                Nodes.label(product.name(), T18, BOLD, NOWRAP),
+                Nodes.label(ProductTexts.categoryAndBarcode(product), T14, MEDIUM, INK2, SHORTENS));
+        HBox price = Nodes.row(
                 ROW_PRICE,
                 Nodes.label(Formats.money(product.salePriceCents()), T18, MONO, BOLD),
                 Nodes.label(Formats.perUnit(product.saleUnit(), EACH, PER_KILO), T13, MEDIUM, INK2));
         boolean isLow = product.isActive() && product.isLowOnStock();
-        VBox stock = Nodes.column(
-                ROW_STOCK, Nodes.label(ProductTexts.stock(product), T18, MONO, BOLD, isLow ? WARNING_INK : INK));
+        HBox stock = Nodes.row(ROW_STOCK);
         stockChip(product).ifPresent(stock.getChildren()::add);
+        stock.getChildren().add(Nodes.label(ProductTexts.stock(product), T18, MONO, BOLD, isLow ? WARNING_INK : INK));
         HBox row = Nodes.row(
-                LIST_ROW_STYLE_CLASS,
+                LIST_ROW_COMPACT,
                 Nodes.row(ROW_MARKER, marker),
                 PhotoView.of(workspace.photos().find(product.imageFile()), ROW_PHOTO_SIZE),
                 Nodes.growing(names),
@@ -536,7 +562,7 @@ public final class ProductsSectionController implements SectionController {
     private void showSelection() {
         Optional<ProductDTO> product = selectedProduct();
         detailPanelVBox.getChildren().setAll(product.map(this::buildDetail).orElseGet(this::buildNoSelection));
-        stripHBox.getChildren().setAll(product.map(this::buildStripButtons).orElseGet(List::of));
+        selectionActionsHBox.getChildren().setAll(product.map(this::buildSelectionActions).orElseGet(List::of));
     }
 
     private List<Node> buildNoSelection() {
@@ -557,8 +583,11 @@ public final class ProductsSectionController implements SectionController {
                         Nodes.label(product.barcode().isEmpty() ? NO_BARCODE : product.barcode(), T15, MONO, INK2)))));
         nodes.add(Nodes.row(STAT_ROW, priceTile(product), costTile(product)));
         nodes.add(Nodes.row(STAT_ROW, stockTile(product), minimumTile(product)));
-        nodes.add(Nodes.spacer());
-        nodes.addAll(buildDetailActions(product));
+        if (!product.isActive()) {
+            BannerView inactiveBanner = new BannerView();
+            inactiveBanner.show(BannerKind.INFO, INACTIVE_TITLE, INACTIVE_TEXT);
+            nodes.add(inactiveBanner);
+        }
         return nodes;
     }
 
@@ -594,47 +623,26 @@ public final class ProductsSectionController implements SectionController {
                 MINIMUM, Formats.quantity(product.saleUnit(), product.minimumStockMilli()), MINIMUM_NOTE);
     }
 
-    private List<Node> buildDetailActions(ProductDTO product) {
-        List<Node> actions = new ArrayList<>();
-        if (product.isActive()) {
-            ActionButton editButton = actionButton(EDIT, ENTER, () -> openSelected(product));
-            editButton.setMaxWidth(Double.MAX_VALUE);
-            ActionButton receiveButton = actionButton(RECEIVE, F7, this::onReceivePurchaseAction);
-            receiveButton.getStyleClass().add(SHORTENS);
-            actions.add(editButton);
-            actions.add(Nodes.row(
-                    BUTTON_ROW, Nodes.growing(receiveButton), Nodes.growing(actionButton(ADJUST, F9, this::adjustSelected))));
-        } else {
-            BannerView inactiveBanner = new BannerView();
-            inactiveBanner.show(BannerKind.INFO, INACTIVE_TITLE, INACTIVE_TEXT);
-            ActionButton activateButton = actionButton(ACTIVATE, ENTER, () -> activateProduct(product));
-            activateButton.getStyleClass().add(PRIMARY);
-            activateButton.setMaxWidth(Double.MAX_VALUE);
-            actions.add(inactiveBanner);
-            actions.add(activateButton);
-        }
-        return actions;
-    }
-
-    private List<Node> buildStripButtons(ProductDTO product) {
+    private List<Node> buildSelectionActions(ProductDTO product) {
         List<Node> buttons = new ArrayList<>();
         if (product.isActive()) {
-            buttons.add(Nodes.growing(actionButton(EDIT, ENTER, () -> openSelected(product))));
-            buttons.add(Nodes.growing(actionButton(RECEIVE_SHORT, F7, this::onReceivePurchaseAction)));
-            buttons.add(Nodes.growing(actionButton(ADJUST, F9, this::adjustSelected)));
+            buttons.add(actionButton(EDIT, ENTER, () -> openSelected(product)));
+            buttons.add(actionButton(ADJUST, keycap(ShortcutAction.ADJUST_STOCK), this::adjustSelected));
         } else {
-            ActionButton activateButton = actionButton(
-                    String.format(ACTIVATE_NAMED, product.name()), ENTER, () -> activateProduct(product));
+            ActionButton activateButton = actionButton(ACTIVATE, ENTER, () -> openSelected(product));
             activateButton.getStyleClass().add(PRIMARY);
-            buttons.add(Nodes.growing(activateButton));
+            buttons.add(activateButton);
         }
         return buttons;
     }
 
     private ActionButton actionButton(String label, String shortcut, Runnable action) {
         ActionButton button = ActionButton.of(label, shortcut);
-        button.setMaxWidth(Double.MAX_VALUE);
         button.setOnAction(_ -> action.run());
         return button;
+    }
+
+    private String keycap(ShortcutAction action) {
+        return Keycaps.of(managers.shortcuts().current().keyOf(action));
     }
 }

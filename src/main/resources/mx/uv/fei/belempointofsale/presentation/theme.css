@@ -231,8 +231,33 @@
     -fx-text-fill: -color-ink-secondary;
 }
 
-.window-notice {
+.toast-stack {
+    -fx-spacing: 8;
+    -fx-alignment: top-center;
+}
+
+.toast {
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.25), 18, 0, 0, 6);
+}
+
+.num-lock-indicator {
+    -fx-spacing: 6;
+    -fx-alignment: center;
+    -fx-padding: 4 10 4 10;
+    -fx-background-color: -color-warning-line, -color-warning-soft;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 8, 7;
+    -fx-max-height: 34;
+}
+
+.num-lock-indicator-label {
+    -fx-font-family: "Atkinson Hyperlegible Next Bold";
+    -fx-font-size: 14px;
+    -fx-text-fill: -color-warning-ink;
+}
+
+.backup-status {
+    -fx-font-family: "Atkinson Hyperlegible Next Bold";
 }
 
 .section-content,
@@ -538,8 +563,13 @@
     -fx-alignment: center-left;
 }
 
-.row-price { -fx-min-width: 120; -fx-pref-width: 120; -fx-alignment: center-right; }
-.row-stock { -fx-min-width: 140; -fx-pref-width: 140; -fx-alignment: center-right; -fx-spacing: 2; }
+.row-price { -fx-min-width: 130; -fx-pref-width: 130; -fx-alignment: center-right; -fx-spacing: 5; }
+.row-stock { -fx-min-width: 210; -fx-pref-width: 210; -fx-alignment: center-right; -fx-spacing: 8; }
+
+.action-bar {
+    -fx-spacing: 10;
+    -fx-alignment: center-left;
+}
 .row-debt { -fx-min-width: 160; -fx-pref-width: 160; -fx-alignment: center-right; }
 
 .chip {
@@ -578,10 +608,36 @@
     -fx-padding: 16 0 0 0;
 }
 
-.last-sale {
-    -fx-alignment: center-left;
+.list-row.compact-row {
+    -fx-min-height: 46;
+    -fx-padding: 3 14 3 16;
+}
+
+.row-main-line {
     -fx-spacing: 8;
-    -fx-padding: 10 14 10 14;
+    -fx-alignment: center-left;
+}
+
+.row-unit-price {
+    -fx-min-width: 120;
+    -fx-pref-width: 120;
+    -fx-alignment: center-right;
+}
+
+.last-scanned {
+    -fx-spacing: 12;
+    -fx-alignment: center-left;
+    -fx-padding: 10 12 10 12;
+    -fx-background-color: -color-line, -color-neutral-soft;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 10, 9;
+}
+
+.last-sale {
+    -fx-alignment: center;
+    -fx-spacing: 4;
+    -fx-padding: 14 28 14 28;
+    -fx-min-width: 380;
     -fx-background-color: -color-line, -color-surface;
     -fx-background-insets: 0, 1;
     -fx-background-radius: 8, 7;
@@ -1360,19 +1416,13 @@
 }
 
 .shortcuts {
-    -fx-spacing: 10;
-    -fx-padding: 16 0 0 0;
-    -fx-border-color: -color-line-soft transparent transparent transparent;
-}
-
-.shortcut {
-    -fx-spacing: 10;
+    -fx-spacing: 6;
     -fx-alignment: center-left;
+    -fx-padding: 0 4 0 4;
 }
 
-.shortcut-keys {
-    -fx-min-width: 58;
-    -fx-pref-width: 58;
+.shortcuts .legend {
+    -fx-padding: 0 10 0 0;
 }
 
 .quick-row {
@@ -1539,7 +1589,7 @@
 .chart-bars {
     -fx-spacing: 6;
     -fx-alignment: bottom-left;
-    -fx-min-height: 200;
+    -fx-min-height: 80;
     -fx-pref-height: 200;
 }
 
@@ -1648,8 +1698,8 @@
 .compact .side-panel .stat-value-huge { -fx-font-size: 28px; }
 .compact .stat-note { -fx-font-size: 12px; }
 .compact .total-amount { -fx-font-size: 48px; }
-.compact .row-price { -fx-min-width: 100; -fx-pref-width: 100; }
-.compact .row-stock { -fx-min-width: 120; -fx-pref-width: 120; }
+.compact .row-price { -fx-min-width: 120; -fx-pref-width: 120; }
+.compact .row-stock { -fx-min-width: 150; -fx-pref-width: 150; }
 .compact .line-quantity, .compact .line-quantity-header { -fx-min-width: 136; -fx-pref-width: 136; }
 .compact .line-amount { -fx-min-width: 100; -fx-pref-width: 100; }
 .compact .kpi-row .stat-value { -fx-font-size: 22px; }
@@ -1684,6 +1734,13 @@
 .strip .choice {
     -fx-padding: 0 10 0 10;
 }
+
+.strip .dialog-header { -fx-padding: 12 24 4 24; }
+.strip .dialog-body { -fx-spacing: 10; -fx-padding: 4 24 12 24; }
+.strip .dialog-step, .strip .dialog-details { -fx-spacing: 10; }
+.strip .dialog-footer { -fx-padding: 10 24 12 24; }
+.strip .value-row-huge .value-row-value { -fx-font-size: 34px; }
+.strip .form-field.amount .form-input { -fx-min-height: 58; -fx-pref-height: 58; }
 
 .strip .product-form-grid .form-caption {
     -fx-font-size: 15px;
@@ -1843,12 +1900,31 @@
     -fx-background-radius: 10;
 }
 
-.selected-preview {
-    -fx-spacing: 8;
-    -fx-alignment: center;
+
+.shortcut-rows {
+    -fx-spacing: 6;
+}
+
+.shortcut-rows .dialog-subtitle {
     -fx-padding: 8 0 0 0;
 }
 
-.selected-preview .label {
-    -fx-text-alignment: center;
+.shortcut-row {
+    -fx-spacing: 14;
+    -fx-alignment: center-left;
+    -fx-padding: 6 16 6 16;
+    -fx-min-height: 44;
+    -fx-background-color: -color-line, -color-surface;
+    -fx-background-insets: 0, 1.5;
+    -fx-background-radius: 8, 6.5;
+    -fx-cursor: hand;
+}
+
+.shortcut-row:selected {
+    -fx-background-color: -color-accent, -color-accent-soft;
+}
+
+.shortcut-name {
+    -fx-font-family: "Atkinson Hyperlegible Next SemiBold";
+    -fx-font-size: 17px;
 }

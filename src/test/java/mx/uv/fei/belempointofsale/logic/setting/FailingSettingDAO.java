@@ -7,7 +7,7 @@ import mx.uv.fei.belempointofsale.dataaccess.DataAccessException;
 import mx.uv.fei.belempointofsale.dataaccess.setting.SettingDAO;
 
 
-final class FailingSettingDAO implements SettingDAO {
+public final class FailingSettingDAO implements SettingDAO {
 
     private static final String FAILURE_MESSAGE = "Simulated storage failure";
 
