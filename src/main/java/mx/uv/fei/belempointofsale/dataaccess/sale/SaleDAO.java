@@ -19,4 +19,6 @@ public interface SaleDAO {
     List<SaleDTO> findBetween(LocalDateTime fromInclusive, LocalDateTime toExclusive) throws DataAccessException;
 
     void insertReturn(ReturnDraft draft) throws DataAccessException;
+
+    long sumCreditReturnedBetween(LocalDateTime fromInclusive, LocalDateTime toExclusive) throws DataAccessException;
 }

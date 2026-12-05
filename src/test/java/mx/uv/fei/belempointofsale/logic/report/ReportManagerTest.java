@@ -1,14 +1,17 @@
 package mx.uv.fei.belempointofsale.logic.report;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 import mx.uv.fei.belempointofsale.dataaccess.DataAccessException;
 import mx.uv.fei.belempointofsale.dto.ProductDTO;
+import mx.uv.fei.belempointofsale.dto.SaleDTO;
 import mx.uv.fei.belempointofsale.logic.OperationFailedException;
 import mx.uv.fei.belempointofsale.logic.sale.Cart;
 import mx.uv.fei.belempointofsale.logic.sale.Payment;
@@ -113,6 +116,72 @@ class ReportManagerTest {
         assertEquals("Coca-Cola 600 ml", topProducts.getFirst().name());
         assertEquals(3_000, topProducts.getFirst().quantityMilli());
         assertEquals(1350, topProducts.getFirst().profitCents());
+    }
+
+    @Test
+    void buildSalesReport_ProductWithoutCost_LeavesItOutOfTheProfit() throws OperationFailedException, DataAccessException {
+        ProductDTO gum = store.addProduct(StoreFixture.pieceDraft("Chicle", 500, 0));
+        sell(cola, 2, Payment.inCash(3600));
+        sell(gum, 3, Payment.inCash(1500));
+
+        SalesReport report = store.reportManager().buildSalesReport(store.reportManager().currentRange(RangeStep.DAY));
+
+        assertEquals(5100, report.soldCents());
+        assertEquals(900, report.profitCents());
+        assertEquals(1500, report.uncostedCents());
+        assertEquals(3600, report.costedCents());
+        assertTrue(report.isProfitPartial());
+    }
+
+    @Test
+    void buildSalesReport_EveryProductHasCost_ProfitIsNotPartial() throws OperationFailedException {
+        sell(cola, 2, Payment.inCash(3600));
+
+        SalesReport report = store.reportManager().buildSalesReport(store.reportManager().currentRange(RangeStep.DAY));
+
+        assertFalse(report.isProfitPartial());
+    }
+
+    @Test
+    void topProducts_ProductWithoutCost_HasNoKnownProfit() throws OperationFailedException, DataAccessException {
+        ProductDTO gum = store.addProduct(StoreFixture.pieceDraft("Chicle", 500, 0));
+        sell(gum, 3, Payment.inCash(1500));
+
+        List<TopProduct> topProducts = store.reportManager().buildSalesReport(store.reportManager().currentRange(RangeStep.DAY)).topProducts();
+
+        assertFalse(topProducts.getFirst().hasKnownProfit());
+        assertEquals(0, topProducts.getFirst().profitCents());
+    }
+
+    @Test
+    void buildSalesReport_CreditSaleReturnedToday_TakesTheReturnOffTheCredit() throws OperationFailedException {
+        sell(bread, 2, new Payment(0, "Juan"));
+        returnPieces(1);
+
+        SalesReport report = store.reportManager().buildSalesReport(store.reportManager().currentRange(RangeStep.DAY));
+
+        assertEquals(5200, report.creditCents());
+    }
+
+    @Test
+    void buildSalesReport_CreditSaleReturnedTheNextDay_CountsTheReturnOnTheDayItWasReturned()
+            throws OperationFailedException {
+        sell(bread, 2, new Payment(0, "Juan"));
+        ReportRange saleDay = store.reportManager().currentRange(RangeStep.DAY);
+        store.clock().moveTo(StoreFixture.START.plusDays(1));
+        returnPieces(1);
+
+        SalesReport saleDayReport = store.reportManager().buildSalesReport(saleDay);
+        SalesReport returnDayReport = store.reportManager().buildSalesReport(store.reportManager().currentRange(RangeStep.DAY));
+
+        assertEquals(10400, saleDayReport.creditCents());
+        assertEquals(-5200, returnDayReport.creditCents());
+    }
+
+    private void returnPieces(long pieces) throws OperationFailedException {
+        SaleDTO sale = store.reportManager().buildSalesReport(ReportRange.between(TODAY, TODAY)).sales().getFirst();
+        long debtCents = store.customerManager().listCustomers().getFirst().debtCents();
+        store.returnManager().register(sale, Map.of(sale.lines().getFirst().id(), pieces * 1_000), debtCents);
     }
 
     private void sell(ProductDTO product, long pieces, Payment payment) throws OperationFailedException {

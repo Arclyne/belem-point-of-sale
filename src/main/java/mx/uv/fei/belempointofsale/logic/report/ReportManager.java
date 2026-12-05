@@ -37,7 +37,8 @@ public final class ReportManager {
             report = new SalesReport(
                     range,
                     saleDAO.findBetween(range.startInclusive(), range.endExclusive()),
-                    houseUseDAO.summarizeBetween(range.startInclusive(), range.endExclusive()));
+                    houseUseDAO.summarizeBetween(range.startInclusive(), range.endExclusive()),
+                    saleDAO.sumCreditReturnedBetween(range.startInclusive(), range.endExclusive()));
         } catch (DataAccessException e) {
             throw new OperationFailedException(REPORT_FAILED_MESSAGE, e);
         }
