@@ -102,6 +102,7 @@
         <ActionButton fx:id="houseActionButton" label="Para la casa" shortcut="F9" icon="BOX" styleClass="ghost"
                       maxWidth="Infinity" onAction="#onHouseUseAction"/>
         <VBox fx:id="selectedPreviewVBox" styleClass="selected-preview">
+            <Label fx:id="selectedTitleLabel" styleClass="t15, bold, ink2"/>
             <PhotoView fx:id="selectedPhotoView" size="160"/>
             <Label fx:id="selectedNameLabel" styleClass="t16, bold" wrapText="true"/>
         </VBox>

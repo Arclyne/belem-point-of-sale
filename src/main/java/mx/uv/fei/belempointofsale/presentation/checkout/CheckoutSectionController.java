@@ -116,6 +116,9 @@ public final class CheckoutSectionController implements SectionController {
     private static final double LARGE_EMPTY_ICON_SIZE = 56;
     private static final double SMALL_EMPTY_ICON_SIZE = 40;
     private static final String NOTHING = "";
+    private static final long NO_PRODUCT = -1;
+    private static final String LAST_ADDED_TITLE = "Último escaneado";
+    private static final String SELECTED_TITLE = "Producto seleccionado";
     private static final String MULTIPLIER_TEXT = "× %d";
     private static final String ARTICLE_SINGULAR = "artículo";
     private static final String ARTICLE_PLURAL = "artículos";
@@ -187,6 +190,7 @@ public final class CheckoutSectionController implements SectionController {
     private Optional<SaleReceipt> lastReceipt = Optional.empty();
     private String unknownBarcode = NOTHING;
     private int multiplier = NO_MULTIPLIER;
+    private long lastAddedProductId = NO_PRODUCT;
     private boolean hasRecoveredOpenSale;
     private boolean isDropdownDismissed;
 
@@ -242,6 +246,8 @@ public final class CheckoutSectionController implements SectionController {
     private PhotoView selectedPhotoView;
     @FXML
     private Label selectedNameLabel;
+    @FXML
+    private Label selectedTitleLabel;
     @FXML
     private VBox shortcutsVBox;
     @FXML
@@ -583,6 +589,7 @@ public final class CheckoutSectionController implements SectionController {
 
     private void addProduct(ProductDTO product) {
         lastReceipt = Optional.empty();
+        lastAddedProductId = product.id();
         noteBannerView.hide();
         unknownBarcode = NOTHING;
         if (product.isSoldByWeight()) {
@@ -718,6 +725,8 @@ public final class CheckoutSectionController implements SectionController {
         Optional<Image> photo = selectedProduct.flatMap(product -> workspace.photos().find(product.imageFile()));
         selectedPhotoView.show(photo);
         selectedNameLabel.setText(selectedProduct.map(ProductDTO::name).orElse(NOTHING));
+        boolean isLastAdded = selectedProduct.map(ProductDTO::id).orElse(NO_PRODUCT) == lastAddedProductId;
+        selectedTitleLabel.setText(isLastAdded ? LAST_ADDED_TITLE : SELECTED_TITLE);
         Nodes.setShown(selectedPreviewVBox, photo.isPresent());
         Nodes.setShown(shortcutsVBox, photo.isEmpty());
     }
