@@ -151,6 +151,8 @@ public final class SettingsDialogController implements OverlayDialog {
             onExportBackupAction();
         } else if (keyCode == KeyCode.R) {
             onRestoreBackupAction();
+        } else if (keyCode == KeyCode.A) {
+            onShortcutsAction();
         }
     }
 
@@ -167,6 +169,11 @@ public final class SettingsDialogController implements OverlayDialog {
     @FXML
     private void onCloseAction() {
         workspace.closeDialog();
+    }
+
+    @FXML
+    private void onShortcutsAction() {
+        workspace.openDialog(ShortcutsDialogController.VIEW);
     }
 
     @FXML

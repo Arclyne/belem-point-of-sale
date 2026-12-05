@@ -40,6 +40,7 @@ public final class ControllerFactory implements Callback<Class<?>, Object> {
         Workspace workspace = new Workspace(viewLoader, new ProductPhotos(managers.products()), clock);
         register(MainWindowController.class, () -> new MainWindowController(managers, workspace));
         register(SettingsDialogController.class, () -> new SettingsDialogController(managers, workspace));
+        register(ShortcutsDialogController.class, () -> new ShortcutsDialogController(managers, workspace));
         register(ConfirmDialogController.class, () -> new ConfirmDialogController(workspace));
         register(MessageDialogController.class, () -> new MessageDialogController(workspace));
         register(ProductsSectionController.class, () -> new ProductsSectionController(managers, workspace));

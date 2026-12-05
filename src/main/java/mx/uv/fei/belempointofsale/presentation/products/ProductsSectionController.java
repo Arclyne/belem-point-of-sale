@@ -8,12 +8,12 @@ import static mx.uv.fei.belempointofsale.presentation.control.Styles.DETAIL_HEAD
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.DETAIL_NAMES;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.INK;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.INK2;
+import static mx.uv.fei.belempointofsale.presentation.control.Styles.LIST_ROW_COMPACT;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.MEDIUM;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.MONO;
+import static mx.uv.fei.belempointofsale.presentation.control.Styles.NOWRAP;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.PANEL_EMPTY;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.PRIMARY;
-import static mx.uv.fei.belempointofsale.presentation.control.Styles.LIST_ROW_COMPACT;
-import static mx.uv.fei.belempointofsale.presentation.control.Styles.NOWRAP;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.ROW_MAIN_LINE;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.ROW_MARKER;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.ROW_NUMBER;
@@ -54,6 +54,7 @@ import mx.uv.fei.belempointofsale.logic.barcode.Barcode;
 import mx.uv.fei.belempointofsale.logic.barcode.InvalidBarcodeException;
 import mx.uv.fei.belempointofsale.logic.product.ProductFilter;
 import mx.uv.fei.belempointofsale.logic.product.ProductSearch;
+import mx.uv.fei.belempointofsale.logic.shortcut.ShortcutAction;
 import mx.uv.fei.belempointofsale.logic.text.SearchText;
 import mx.uv.fei.belempointofsale.presentation.Managers;
 import mx.uv.fei.belempointofsale.presentation.SectionController;
@@ -62,6 +63,7 @@ import mx.uv.fei.belempointofsale.presentation.control.ActionButton;
 import mx.uv.fei.belempointofsale.presentation.control.BannerKind;
 import mx.uv.fei.belempointofsale.presentation.control.BannerView;
 import mx.uv.fei.belempointofsale.presentation.control.ChoiceBar;
+import mx.uv.fei.belempointofsale.presentation.control.Keycaps;
 import mx.uv.fei.belempointofsale.presentation.control.ListViews;
 import mx.uv.fei.belempointofsale.presentation.control.Nodes;
 import mx.uv.fei.belempointofsale.presentation.control.PhotoView;
@@ -102,7 +104,7 @@ public final class ProductsSectionController implements SectionController {
     private static final String CHIP_OUT = "Sin existencias";
     private static final String CHIP_INACTIVE = "Desactivado";
     private static final String NO_MATCH_TITLE = "Ningún producto coincide con «%s»";
-    private static final String NO_MATCH_TEXT = "Revisa el nombre o da de alta uno nuevo con F6";
+    private static final String NO_MATCH_TEXT = "Revisa el nombre o da de alta uno nuevo con %s";
     private static final String NO_LOW_STOCK_TITLE = "Ningún producto está por agotarse";
     private static final String NO_INACTIVE_TITLE = "No hay productos desactivados";
     private static final String NO_PRODUCTS_TITLE = "Todavía no hay productos";
@@ -149,8 +151,6 @@ public final class ProductsSectionController implements SectionController {
     private static final String PAID_YES = "Sí, de la caja";
     private static final String PAID_NO = "No";
     private static final String PAID_NOTE = "Pedido%s";
-    private static final String F6 = "F6";
-    private static final String F9 = "F9";
     private static final String ENTER = "Enter";
     private static final String YES_KEYCAP = "S";
     private static final String NO_KEYCAP = "N";
@@ -188,6 +188,13 @@ public final class ProductsSectionController implements SectionController {
     @FXML
     private VBox detailPanelVBox;
 
+    @FXML
+    private ActionButton importActionButton;
+    @FXML
+    private ActionButton receiveActionButton;
+    @FXML
+    private ActionButton newProductActionButton;
+
     public ProductsSectionController(Managers managers, Workspace workspace) {
         this.managers = managers;
         this.workspace = workspace;
@@ -204,6 +211,9 @@ public final class ProductsSectionController implements SectionController {
 
     @Override
     public void activate() {
+        importActionButton.setShortcut(keycap(ShortcutAction.IMPORT_PRODUCTS));
+        receiveActionButton.setShortcut(keycap(ShortcutAction.RECEIVE_PURCHASE));
+        newProductActionButton.setShortcut(keycap(ShortcutAction.NEW_PRODUCT));
         long selectedId = selectedProduct().map(ProductDTO::id).orElse(NO_PRODUCT);
         loadProducts();
         refresh(selectedId);
@@ -228,7 +238,7 @@ public final class ProductsSectionController implements SectionController {
             reveal(scannedProduct.get());
         } else {
             unknownBarcode = barcode;
-            ActionButton createButton = ActionButton.of(CREATE_WITH_BARCODE, F6);
+            ActionButton createButton = ActionButton.of(CREATE_WITH_BARCODE, keycap(ShortcutAction.NEW_PRODUCT));
             createButton.setIcon(Icon.PLUS);
             createButton.setOnAction(_ -> onNewProductAction());
             noteBannerView.show(BannerKind.WARNING, String.format(UNKNOWN_BARCODE_TITLE, barcode), NOTHING);
@@ -335,7 +345,7 @@ public final class ProductsSectionController implements SectionController {
         emptyIconView.setSize(EMPTY_ICON_SIZE);
         if (!query.isEmpty()) {
             emptyTitleLabel.setText(String.format(NO_MATCH_TITLE, query));
-            emptyTextLabel.setText(NO_MATCH_TEXT);
+            emptyTextLabel.setText(String.format(NO_MATCH_TEXT, keycap(ShortcutAction.NEW_PRODUCT)));
         } else if (filter() == ProductFilter.LOW_STOCK) {
             emptyTitleLabel.setText(NO_LOW_STOCK_TITLE);
             emptyTextLabel.setText(NOTHING);
@@ -617,7 +627,7 @@ public final class ProductsSectionController implements SectionController {
         List<Node> buttons = new ArrayList<>();
         if (product.isActive()) {
             buttons.add(actionButton(EDIT, ENTER, () -> openSelected(product)));
-            buttons.add(actionButton(ADJUST, F9, this::adjustSelected));
+            buttons.add(actionButton(ADJUST, keycap(ShortcutAction.ADJUST_STOCK), this::adjustSelected));
         } else {
             ActionButton activateButton = actionButton(ACTIVATE, ENTER, () -> openSelected(product));
             activateButton.getStyleClass().add(PRIMARY);
@@ -630,5 +640,9 @@ public final class ProductsSectionController implements SectionController {
         ActionButton button = ActionButton.of(label, shortcut);
         button.setOnAction(_ -> action.run());
         return button;
+    }
+
+    private String keycap(ShortcutAction action) {
+        return Keycaps.of(managers.shortcuts().current().keyOf(action));
     }
 }

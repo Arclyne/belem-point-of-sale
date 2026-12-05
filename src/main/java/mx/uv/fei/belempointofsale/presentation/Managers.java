@@ -11,6 +11,7 @@ import mx.uv.fei.belempointofsale.logic.sale.HouseUseManager;
 import mx.uv.fei.belempointofsale.logic.sale.ReturnManager;
 import mx.uv.fei.belempointofsale.logic.sale.SaleManager;
 import mx.uv.fei.belempointofsale.logic.setting.DisplaySettingsManager;
+import mx.uv.fei.belempointofsale.logic.shortcut.ShortcutManager;
 
 
 public record Managers(
@@ -24,5 +25,6 @@ public record Managers(
         ReturnManager returns,
         CashManager cash,
         ReportManager reports,
-        BackupManager backups) {
+        BackupManager backups,
+        ShortcutManager shortcuts) {
 }

@@ -38,11 +38,14 @@ import mx.uv.fei.belempointofsale.dto.CashMovementDTO;
 import mx.uv.fei.belempointofsale.dto.CashMovementKind;
 import mx.uv.fei.belempointofsale.logic.OperationFailedException;
 import mx.uv.fei.belempointofsale.logic.cash.CashStatus;
+import mx.uv.fei.belempointofsale.logic.shortcut.ShortcutAction;
 import mx.uv.fei.belempointofsale.presentation.Managers;
 import mx.uv.fei.belempointofsale.presentation.SectionController;
 import mx.uv.fei.belempointofsale.presentation.Workspace;
+import mx.uv.fei.belempointofsale.presentation.control.ActionButton;
 import mx.uv.fei.belempointofsale.presentation.control.BannerKind;
 import mx.uv.fei.belempointofsale.presentation.control.BannerView;
+import mx.uv.fei.belempointofsale.presentation.control.Keycaps;
 import mx.uv.fei.belempointofsale.presentation.control.Nodes;
 import mx.uv.fei.belempointofsale.presentation.format.DateLabels;
 import mx.uv.fei.belempointofsale.presentation.format.Formats;
@@ -115,6 +118,9 @@ public final class CashSectionController implements SectionController {
     @FXML
     private VBox countsVBox;
 
+    @FXML
+    private ActionButton withdrawActionButton;
+
     public CashSectionController(Managers managers, Workspace workspace) {
         this.managers = managers;
         this.workspace = workspace;
@@ -122,6 +128,7 @@ public final class CashSectionController implements SectionController {
 
     @Override
     public void activate() {
+        withdrawActionButton.setShortcut(keycap(ShortcutAction.WITHDRAW_CASH));
         try {
             status = managers.cash().findStatus();
             Nodes.setShown(firstCountVBox, status.isEmpty());
@@ -303,5 +310,9 @@ public final class CashSectionController implements SectionController {
                 Nodes.label(
                         count.isFirst() ? FIRST_COUNT : CashTexts.difference(count.differenceCents()),
                         T14, BOLD, isEven ? ACCENT_DARK : WARNING_INK));
+    }
+
+    private String keycap(ShortcutAction action) {
+        return Keycaps.of(managers.shortcuts().current().keyOf(action));
     }
 }

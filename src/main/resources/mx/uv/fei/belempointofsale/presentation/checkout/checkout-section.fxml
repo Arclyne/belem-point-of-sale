@@ -80,7 +80,7 @@
                 <OptionList fx:id="matchOptionList"/>
                 <VBox fx:id="noMatchVBox" styleClass="dropdown-empty">
                     <Label fx:id="noMatchLabel" styleClass="t17, semibold" wrapText="true"/>
-                    <ActionButton label="Dar de alta este producto" shortcut="F6" icon="PLUS"
+                    <ActionButton fx:id="createActionButton" label="Dar de alta este producto" shortcut="F6" icon="PLUS"
                                   onAction="#onCreateProductAction"/>
                 </VBox>
                 <HBox fx:id="dropdownFooterHBox" styleClass="dropdown-footer">

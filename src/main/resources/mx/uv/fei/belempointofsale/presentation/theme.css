@@ -1900,3 +1900,31 @@
     -fx-background-radius: 10;
 }
 
+
+.shortcut-rows {
+    -fx-spacing: 6;
+}
+
+.shortcut-rows .dialog-subtitle {
+    -fx-padding: 8 0 0 0;
+}
+
+.shortcut-row {
+    -fx-spacing: 14;
+    -fx-alignment: center-left;
+    -fx-padding: 6 16 6 16;
+    -fx-min-height: 44;
+    -fx-background-color: -color-line, -color-surface;
+    -fx-background-insets: 0, 1.5;
+    -fx-background-radius: 8, 6.5;
+    -fx-cursor: hand;
+}
+
+.shortcut-row:selected {
+    -fx-background-color: -color-accent, -color-accent-soft;
+}
+
+.shortcut-name {
+    -fx-font-family: "Atkinson Hyperlegible Next SemiBold";
+    -fx-font-size: 17px;
+}

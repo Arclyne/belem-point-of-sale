@@ -45,11 +45,11 @@
         <HBox styleClass="action-bar">
             <HBox fx:id="selectionActionsHBox" styleClass="button-row"/>
             <Region HBox.hgrow="ALWAYS"/>
-            <ActionButton label="Importar" shortcut="F8" icon="UPLOAD" styleClass="collapsible"
+            <ActionButton fx:id="importActionButton" label="Importar" shortcut="F8" icon="UPLOAD" styleClass="collapsible"
                           accessibleText="Importar productos desde Excel" onAction="#onImportAction"/>
-            <ActionButton label="Recibir pedido" shortcut="F7" icon="BOX" styleClass="collapsible"
+            <ActionButton fx:id="receiveActionButton" label="Recibir pedido" shortcut="F7" icon="BOX" styleClass="collapsible"
                           onAction="#onReceivePurchaseAction"/>
-            <ActionButton label="Nuevo producto" shortcut="F6" icon="PLUS" styleClass="primary, collapsible"
+            <ActionButton fx:id="newProductActionButton" label="Nuevo producto" shortcut="F6" icon="PLUS" styleClass="primary, collapsible"
                           onAction="#onNewProductAction"/>
         </HBox>
     </VBox>

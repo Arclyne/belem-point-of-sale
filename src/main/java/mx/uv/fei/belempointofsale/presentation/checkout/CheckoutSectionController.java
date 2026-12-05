@@ -12,11 +12,11 @@ import static mx.uv.fei.belempointofsale.presentation.control.Styles.INK2;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.LINE_AMOUNT;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.LINE_PIECES;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.LINE_QUANTITY;
+import static mx.uv.fei.belempointofsale.presentation.control.Styles.LIST_ROW_COMPACT;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.MATCH_PRICE;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.MEDIUM;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.MONO;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.OPTION_CONTENT;
-import static mx.uv.fei.belempointofsale.presentation.control.Styles.LIST_ROW_COMPACT;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.ROW_MAIN_LINE;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.ROW_MARKER;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.ROW_NUMBER;
@@ -67,6 +67,7 @@ import mx.uv.fei.belempointofsale.logic.sale.Cart;
 import mx.uv.fei.belempointofsale.logic.sale.CartLine;
 import mx.uv.fei.belempointofsale.logic.sale.Payment;
 import mx.uv.fei.belempointofsale.logic.sale.SaleReceipt;
+import mx.uv.fei.belempointofsale.logic.shortcut.ShortcutAction;
 import mx.uv.fei.belempointofsale.logic.text.SearchText;
 import mx.uv.fei.belempointofsale.presentation.Managers;
 import mx.uv.fei.belempointofsale.presentation.SectionController;
@@ -74,6 +75,7 @@ import mx.uv.fei.belempointofsale.presentation.Workspace;
 import mx.uv.fei.belempointofsale.presentation.control.ActionButton;
 import mx.uv.fei.belempointofsale.presentation.control.BannerKind;
 import mx.uv.fei.belempointofsale.presentation.control.BannerView;
+import mx.uv.fei.belempointofsale.presentation.control.Keycaps;
 import mx.uv.fei.belempointofsale.presentation.control.ListViews;
 import mx.uv.fei.belempointofsale.presentation.control.Nodes;
 import mx.uv.fei.belempointofsale.presentation.control.OptionList;
@@ -138,7 +140,7 @@ public final class CheckoutSectionController implements SectionController {
     private static final String INVALID_BARCODE_TITLE = "El código leído no es válido";
     private static final String INVALID_BARCODE_TEXT = "Vuelve a escanearlo. Si sigue igual, escribe el nombre del producto.";
     private static final String INACTIVE_TITLE = "«%s» está desactivado";
-    private static final String INACTIVE_TEXT = "Actívalo en Productos (F2) para venderlo.";
+    private static final String INACTIVE_TEXT = "Actívalo en Productos (%s) para venderlo.";
     private static final String CREATED_TITLE = "Se dio de alta «%s»";
     private static final String CREATED_TEXT = "Y se agregó a esta venta.";
     private static final String RECOVERED_TITLE = "Se recuperó la venta que estaba a medias";
@@ -169,7 +171,7 @@ public final class CheckoutSectionController implements SectionController {
     private static final String CHANGE_WEIGHT = "Cambiar kilos";
     private static final String REMOVE = "Quitar";
     private static final String ENTER = "Enter";
-    private static final String CREATE_KEYCAP = "F6";
+    private static final String CHARGE_KEYCAPS = "%s · Espacio";
     private static final String YES_KEYCAP = "S";
     private static final String LOAD_FAILED_MESSAGE = "Could not load the products to sell";
     private static final String OPEN_SALE_FAILED_MESSAGE = "Could not keep the sale in progress";
@@ -236,6 +238,8 @@ public final class CheckoutSectionController implements SectionController {
     @FXML
     private ActionButton houseActionButton;
     @FXML
+    private ActionButton createActionButton;
+    @FXML
     private HBox lastScannedHBox;
     @FXML
     private PhotoView lastScannedPhotoView;
@@ -268,6 +272,7 @@ public final class CheckoutSectionController implements SectionController {
 
     @Override
     public void activate() {
+        showKeycaps();
         loadProducts();
         if (!hasRecoveredOpenSale) {
             recoverOpenSale();
@@ -294,7 +299,7 @@ public final class CheckoutSectionController implements SectionController {
         } else if (!scannedProduct.get().isActive()) {
             multiplier = NO_MULTIPLIER;
             noteBannerView.show(
-                    BannerKind.INFO, String.format(INACTIVE_TITLE, scannedProduct.get().name()), INACTIVE_TEXT);
+                    BannerKind.INFO, String.format(INACTIVE_TITLE, scannedProduct.get().name()), String.format(INACTIVE_TEXT, keycap(ShortcutAction.OPEN_PRODUCTS)));
             refresh(selectedIndex());
         } else {
             addProduct(scannedProduct.get());
@@ -328,6 +333,17 @@ public final class CheckoutSectionController implements SectionController {
         if (isHandled) {
             event.consume();
         }
+    }
+
+    private void showKeycaps() {
+        String chargeKeycap = keycap(ShortcutAction.CHARGE);
+        chargeActionButton.setShortcut(String.format(CHARGE_KEYCAPS, chargeKeycap));
+        stripChargeActionButton.setShortcut(chargeKeycap);
+        cancelActionButton.setShortcut(keycap(ShortcutAction.CANCEL_SALE));
+        stripCancelActionButton.setShortcut(keycap(ShortcutAction.CANCEL_SALE));
+        houseActionButton.setShortcut(keycap(ShortcutAction.HOUSE_USE));
+        stripHouseActionButton.setShortcut(keycap(ShortcutAction.HOUSE_USE));
+        createActionButton.setShortcut(keycap(ShortcutAction.CREATE_SCANNED_PRODUCT));
     }
 
     @FXML
@@ -597,7 +613,7 @@ public final class CheckoutSectionController implements SectionController {
         ActionButton searchButton = ActionButton.of(SEARCH_BY_NAME, NOTHING);
         searchButton.setIcon(Icon.SEARCH);
         searchButton.setOnAction(_ -> noteBannerView.hide());
-        ActionButton createButton = ActionButton.of(CREATE_PRODUCT, CREATE_KEYCAP);
+        ActionButton createButton = ActionButton.of(CREATE_PRODUCT, keycap(ShortcutAction.CREATE_SCANNED_PRODUCT));
         createButton.setIcon(Icon.PLUS);
         createButton.setOnAction(_ -> onCreateProductAction());
         noteBannerView.show(BannerKind.WARNING, String.format(UNKNOWN_BARCODE_TITLE, barcode), NOTHING);
@@ -839,5 +855,9 @@ public final class CheckoutSectionController implements SectionController {
         keepOpenSale();
         refresh(Math.min(lineIndex, cart.size() - 1));
         workspace.showNotice(BannerKind.INFO, String.format(REMOVED_TITLE, line.product().name()), REMOVED_TEXT);
+    }
+
+    private String keycap(ShortcutAction action) {
+        return Keycaps.of(managers.shortcuts().current().keyOf(action));
     }
 }

@@ -64,6 +64,7 @@ import mx.uv.fei.belempointofsale.dto.CustomerMovementDTO;
 import mx.uv.fei.belempointofsale.dto.CustomerMovementKind;
 import mx.uv.fei.belempointofsale.logic.OperationFailedException;
 import mx.uv.fei.belempointofsale.logic.customer.CustomerManager;
+import mx.uv.fei.belempointofsale.logic.shortcut.ShortcutAction;
 import mx.uv.fei.belempointofsale.presentation.Managers;
 import mx.uv.fei.belempointofsale.presentation.SectionController;
 import mx.uv.fei.belempointofsale.presentation.Workspace;
@@ -71,6 +72,7 @@ import mx.uv.fei.belempointofsale.presentation.control.ActionButton;
 import mx.uv.fei.belempointofsale.presentation.control.BannerKind;
 import mx.uv.fei.belempointofsale.presentation.control.BannerView;
 import mx.uv.fei.belempointofsale.presentation.control.ChoiceBar;
+import mx.uv.fei.belempointofsale.presentation.control.Keycaps;
 import mx.uv.fei.belempointofsale.presentation.control.ListViews;
 import mx.uv.fei.belempointofsale.presentation.control.Nodes;
 import mx.uv.fei.belempointofsale.presentation.control.RowState;
@@ -103,10 +105,10 @@ public final class CreditSectionController implements SectionController {
     private static final String TOTAL_DEBT = "Entre todos deben %s";
     private static final String NO_DEBT = "No debe";
     private static final String NOBODY_NAMED = "Nadie se llama «%s»";
-    private static final String NOBODY_NAMED_TEXT = "Revisa el nombre o dalo de alta con F6";
+    private static final String NOBODY_NAMED_TEXT = "Revisa el nombre o dalo de alta con %s";
     private static final String NOBODY_OWES = "Nadie debe nada";
     private static final String NO_CUSTOMERS = "Todavía no hay clientes";
-    private static final String NO_CUSTOMERS_TEXT = "Se dan de alta solos al fiar desde Cobrar, o con F6";
+    private static final String NO_CUSTOMERS_TEXT = "Se dan de alta solos al fiar desde Cobrar, o con %s";
     private static final String NO_SELECTION = "Elige un cliente para ver su cuenta.";
     private static final String RENAME = "Renombrar";
     private static final String OWES = "Debe";
@@ -137,8 +139,6 @@ public final class CreditSectionController implements SectionController {
     private static final String CREATED_NOTE = "Se dio de alta a «%s»";
     private static final String CREATED_TEXT = "Ya se le puede fiar desde Cobrar.";
     private static final String ENTER = "Enter";
-    private static final String F7 = "F7";
-    private static final String F8 = "F8";
     private static final String LOAD_FAILED_MESSAGE = "Could not load the customers";
 
     private final Managers managers;
@@ -171,6 +171,9 @@ public final class CreditSectionController implements SectionController {
     @FXML
     private VBox detailPanelVBox;
 
+    @FXML
+    private ActionButton newCustomerActionButton;
+
     public CreditSectionController(Managers managers, Workspace workspace) {
         this.managers = managers;
         this.workspace = workspace;
@@ -187,6 +190,7 @@ public final class CreditSectionController implements SectionController {
 
     @Override
     public void activate() {
+        newCustomerActionButton.setShortcut(keycap(ShortcutAction.NEW_CUSTOMER));
         long requestedCustomerId = workspace.takeRequestedCustomerId();
         long customerIdToSelect = selectedCustomer().map(CustomerDTO::id).orElse(NO_CUSTOMER);
         loadCustomers();
@@ -272,13 +276,13 @@ public final class CreditSectionController implements SectionController {
         emptyIconView.setSize(EMPTY_ICON_SIZE);
         if (!query.isEmpty()) {
             emptyTitleLabel.setText(String.format(NOBODY_NAMED, query));
-            emptyTextLabel.setText(NOBODY_NAMED_TEXT);
+            emptyTextLabel.setText(String.format(NOBODY_NAMED_TEXT, keycap(ShortcutAction.NEW_CUSTOMER)));
         } else if (isShowingOnlyDebtors()) {
             emptyTitleLabel.setText(NOBODY_OWES);
             emptyTextLabel.setText(NOTHING);
         } else {
             emptyTitleLabel.setText(NO_CUSTOMERS);
-            emptyTextLabel.setText(NO_CUSTOMERS_TEXT);
+            emptyTextLabel.setText(String.format(NO_CUSTOMERS_TEXT, keycap(ShortcutAction.NEW_CUSTOMER)));
         }
         Nodes.setShown(emptyTextLabel, !emptyTextLabel.getText().isEmpty());
     }
@@ -422,7 +426,7 @@ public final class CreditSectionController implements SectionController {
         HBox movementsHead = Nodes.row(MOVEMENTS_HEAD, Nodes.label(MOVEMENTS, T15, BOLD, INK2), Nodes.spacer());
         if (!creditSaleIds().isEmpty()) {
             movementsHead.getChildren().addAll(
-                    Nodes.label(F8, KEYCAP), Nodes.label(LAST_PURCHASE, T15, MEDIUM, INK2));
+                    Nodes.label(keycap(ShortcutAction.SHOW_LAST_CREDIT_SALE), KEYCAP), Nodes.label(LAST_PURCHASE, T15, MEDIUM, INK2));
         }
         nodes.add(movementsHead);
         nodes.add(movements.isEmpty()
@@ -508,16 +512,20 @@ public final class CreditSectionController implements SectionController {
                 Nodes.label(String.format(STRIP_OWES, customer.name()), T14, SEMIBOLD, INK2),
                 Nodes.label(Formats.money(customer.debtCents()), T24, MONO, BOLD)));
         nodes.add(Nodes.growing(payButton(customer)));
-        ActionButton renameButton = ActionButton.of(RENAME, F7);
+        ActionButton renameButton = ActionButton.of(RENAME, keycap(ShortcutAction.RENAME_CUSTOMER));
         renameButton.setMaxWidth(Double.MAX_VALUE);
         renameButton.setOnAction(_ -> renameSelected());
         nodes.add(Nodes.growing(renameButton));
         if (!creditSaleIds().isEmpty()) {
-            ActionButton purchasesButton = ActionButton.of(PURCHASES, F8);
+            ActionButton purchasesButton = ActionButton.of(PURCHASES, keycap(ShortcutAction.SHOW_LAST_CREDIT_SALE));
             purchasesButton.setMaxWidth(Double.MAX_VALUE);
             purchasesButton.setOnAction(_ -> showLastCreditSale());
             nodes.add(Nodes.growing(purchasesButton));
         }
         return nodes;
+    }
+
+    private String keycap(ShortcutAction action) {
+        return Keycaps.of(managers.shortcuts().current().keyOf(action));
     }
 }

@@ -34,8 +34,13 @@ import mx.uv.fei.belempointofsale.logic.cash.CashStatus;
 import mx.uv.fei.belempointofsale.logic.setting.ColorTheme;
 import mx.uv.fei.belempointofsale.logic.setting.DisplaySettingsManager;
 import mx.uv.fei.belempointofsale.logic.setting.DisplaySize;
+import mx.uv.fei.belempointofsale.logic.shortcut.ShortcutAction;
+import mx.uv.fei.belempointofsale.logic.shortcut.ShortcutKey;
+import mx.uv.fei.belempointofsale.logic.shortcut.ShortcutManager;
+import mx.uv.fei.belempointofsale.logic.shortcut.ShortcutMap;
 import mx.uv.fei.belempointofsale.presentation.BarcodeScanAdapter.ScanOutcome;
 import mx.uv.fei.belempointofsale.presentation.control.BannerKind;
+import mx.uv.fei.belempointofsale.presentation.control.Keycaps;
 import mx.uv.fei.belempointofsale.presentation.control.ToastStack;
 import mx.uv.fei.belempointofsale.presentation.format.Formats;
 import mx.uv.fei.belempointofsale.presentation.icon.IconView;
@@ -64,7 +69,9 @@ public final class MainWindowController implements WorkspaceShell, Appearance {
     private static final String COLOR_THEME_LOAD_FAILED_MESSAGE = "Could not load the color theme; using the default";
     private static final String VIEW_LOAD_FAILED_MESSAGE = "Could not show the view ";
     private static final String SCAN_IGNORED_TITLE = "Se ignoró una lectura del lector";
-    private static final String SCAN_IGNORED_TEXT = "Aquí no se usa el lector. Ve a Cobrar (F1) para vender.";
+    private static final String SCAN_IGNORED_TEXT = "Aquí no se usa el lector. Ve a Cobrar (%s) para vender.";
+    private static final String SHORTCUTS_LOAD_FAILED_MESSAGE = "Could not load the shortcuts; using the defaults";
+    private static final String NO_TEXT = "";
     private static final String SCAN_IGNORED_IN_DIALOG_TEXT = "Termina o cierra esta ventana y vuelve a escanear.";
     private static final Set<KeyCode> KEYS_WITHOUT_REPEAT =
             Set.of(KeyCode.ENTER, KeyCode.DELETE, KeyCode.ESCAPE, KeyCode.SPACE);
@@ -89,10 +96,12 @@ public final class MainWindowController implements WorkspaceShell, Appearance {
     private final DisplaySettingsManager displaySettingsManager;
     private final CashManager cashManager;
     private final BackupManager backupManager;
+    private final ShortcutManager shortcutManager;
     private final Workspace workspace;
     private final BarcodeScanAdapter scanAdapter = new BarcodeScanAdapter(System::currentTimeMillis);
     private final Map<Section, Button> sectionTabs = new EnumMap<>(Section.class);
     private final Map<Section, Label> sectionTabLabels = new EnumMap<>(Section.class);
+    private final Map<Section, Label> sectionTabKeycaps = new EnumMap<>(Section.class);
     private final Map<Section, LoadedView<SectionController>> sectionViews = new EnumMap<>(Section.class);
     private final Deque<OverlayDialog> openDialogs = new ArrayDeque<>();
     private final Set<KeyCode> heldKeys = EnumSet.noneOf(KeyCode.class);
@@ -131,12 +140,14 @@ public final class MainWindowController implements WorkspaceShell, Appearance {
         this.displaySettingsManager = managers.displaySettings();
         this.cashManager = managers.cash();
         this.backupManager = managers.backups();
+        this.shortcutManager = managers.shortcuts();
         this.workspace = workspace;
     }
 
     @FXML
     private void initialize() {
         workspace.attach(this);
+        loadShortcuts();
         for (Section section : Section.values()) {
             sectionTabsHBox.getChildren().add(createSectionTab(section));
         }
@@ -178,6 +189,7 @@ public final class MainWindowController implements WorkspaceShell, Appearance {
             dialogLayerStackPane.getChildren().removeLast();
             dialogLayerStackPane.setVisible(!openDialogs.isEmpty());
             if (openDialogs.isEmpty()) {
+                refreshTabKeycaps();
                 sectionViews.get(currentSection).controller().activate();
             }
             refreshCashIndicatorLater();
@@ -246,7 +258,9 @@ public final class MainWindowController implements WorkspaceShell, Appearance {
 
     private void dispatchKey(KeyEvent event) {
         KeyCode keyCode = event.getCode();
-        boolean isGuardedFromRepeat = keyCode.isFunctionKey() || KEYS_WITHOUT_REPEAT.contains(keyCode);
+        boolean isGuardedFromRepeat = keyCode.isFunctionKey()
+                || KEYS_WITHOUT_REPEAT.contains(keyCode)
+                || Keycaps.keyOf(event).isPresent();
         if (isGuardedFromRepeat && !heldKeys.add(keyCode)) {
             event.consume();
         } else if (keyCode == KeyCode.ESCAPE && toastStack.dismissSticky()) {
@@ -261,14 +275,21 @@ public final class MainWindowController implements WorkspaceShell, Appearance {
         Optional<ScanOutcome> scan = keyCode == KeyCode.ENTER
                 ? scanAdapter.completeOnEnter(activeTarget().canAcceptScans())
                 : Optional.empty();
-        Optional<Section> requestedSection =
-                openDialogs.isEmpty() ? Section.ofShortcut(keyCode) : Optional.empty();
+        ShortcutMap shortcuts = shortcutManager.current();
+        Optional<ShortcutKey> pressedKey = openDialogs.isEmpty() ? Keycaps.keyOf(event) : Optional.empty();
+        Optional<ShortcutAction> requestedAction =
+                pressedKey.flatMap(key -> shortcuts.findAction(currentSection.shortcutScope(), key));
+        boolean isUnusedDefault = pressedKey
+                .filter(key -> shortcuts.isDefaultLeftUnused(currentSection.shortcutScope(), key))
+                .isPresent();
         if (scan.isPresent()) {
             shortcutDelay.stop();
             deliverScan(scan.get());
             event.consume();
-        } else if (requestedSection.isPresent()) {
-            showSection(requestedSection.get());
+        } else if (requestedAction.isPresent()) {
+            runShortcut(requestedAction.get());
+            event.consume();
+        } else if (isUnusedDefault) {
             event.consume();
         } else if (keyCode == KeyCode.COMMA && event.isShortcutDown() && openDialogs.isEmpty()) {
             onSettingsAction();
@@ -278,6 +299,32 @@ public final class MainWindowController implements WorkspaceShell, Appearance {
         } else {
             activeTarget().handleKeyPressed(event);
             consumeIfNavigationKey(event);
+        }
+    }
+
+    private void runShortcut(ShortcutAction action) {
+        Optional<Section> requestedSection = Section.openedBy(action);
+        if (requestedSection.isPresent()) {
+            showSection(requestedSection.get());
+        } else {
+            KeyCode defaultKeyCode = Keycaps.keyCodeOf(action.defaultKey());
+            activeTarget().handleKeyPressed(
+                    new KeyEvent(KeyEvent.KEY_PRESSED, NO_TEXT, NO_TEXT, defaultKeyCode, false, false, false, false));
+        }
+    }
+
+    private void loadShortcuts() {
+        try {
+            shortcutManager.load();
+        } catch (OperationFailedException e) {
+            LOG.error(SHORTCUTS_LOAD_FAILED_MESSAGE, e);
+        }
+    }
+
+    private void refreshTabKeycaps() {
+        ShortcutMap shortcuts = shortcutManager.current();
+        for (Map.Entry<Section, Label> tabKeycap : sectionTabKeycaps.entrySet()) {
+            tabKeycap.getValue().setText(Keycaps.of(shortcuts.keyOf(tabKeycap.getKey().openAction())));
         }
     }
 
@@ -378,12 +425,17 @@ public final class MainWindowController implements WorkspaceShell, Appearance {
             toastStack.show(
                     BannerKind.INFO,
                     SCAN_IGNORED_TITLE,
-                    openDialogs.isEmpty() ? SCAN_IGNORED_TEXT : SCAN_IGNORED_IN_DIALOG_TEXT);
+                    openDialogs.isEmpty() ? scanIgnoredText() : SCAN_IGNORED_IN_DIALOG_TEXT);
         } else if (scan.isValid()) {
             target.handleBarcodeScanned(scan.code());
         } else {
             target.handleScanRejected();
         }
+    }
+
+    private String scanIgnoredText() {
+        ShortcutKey checkoutKey = shortcutManager.current().keyOf(ShortcutAction.OPEN_CHECKOUT);
+        return String.format(SCAN_IGNORED_TEXT, Keycaps.of(checkoutKey));
     }
 
     private void refreshCashIndicatorLater() {
@@ -443,7 +495,8 @@ public final class MainWindowController implements WorkspaceShell, Appearance {
         iconView.setSize(SECTION_TAB_ICON_SIZE);
         Label titleLabel = new Label(section.title());
         titleLabel.getStyleClass().add(SECTION_TAB_LABEL_STYLE_CLASS);
-        Label shortcutLabel = new Label(section.shortcut().getName());
+        Label shortcutLabel = new Label(Keycaps.of(shortcutManager.current().keyOf(section.openAction())));
+        sectionTabKeycaps.put(section, shortcutLabel);
         shortcutLabel.getStyleClass().add(KEYCAP_STYLE_CLASS);
         HBox content = new HBox(iconView, titleLabel, shortcutLabel);
         content.getStyleClass().add(SECTION_TAB_CONTENT_STYLE_CLASS);

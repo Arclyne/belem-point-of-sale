@@ -48,6 +48,7 @@ import mx.uv.fei.belempointofsale.logic.sale.HouseUseManager;
 import mx.uv.fei.belempointofsale.logic.sale.ReturnManager;
 import mx.uv.fei.belempointofsale.logic.sale.SaleManager;
 import mx.uv.fei.belempointofsale.logic.setting.DisplaySettingsManager;
+import mx.uv.fei.belempointofsale.logic.shortcut.ShortcutManager;
 import mx.uv.fei.belempointofsale.presentation.ControllerFactory;
 import mx.uv.fei.belempointofsale.presentation.FontRegistry;
 import mx.uv.fei.belempointofsale.presentation.LoadedView;
@@ -148,7 +149,8 @@ public final class PointOfSaleApplication extends Application {
                 new ReturnManager(saleDAO, clock),
                 new CashManager(new SqliteCashDAO(connectionProvider), clock),
                 new ReportManager(saleDAO, houseUseDAO, clock),
-                backups);
+                backups,
+                new ShortcutManager(settingDAO));
         return new ControllerFactory(managers, clock);
     }
 

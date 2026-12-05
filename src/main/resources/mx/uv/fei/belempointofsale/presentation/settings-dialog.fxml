@@ -75,6 +75,15 @@
                           onAction="#onRestoreBackupAction"/>
         </HBox>
     </VBox>
+    <VBox styleClass="settings-group">
+        <Label styleClass="dialog-subtitle" text="Atajos · teclas de cada acción"/>
+        <Label styleClass="dialog-note" wrapText="true" minHeight="-Infinity"
+               text="Si una tecla no te acomoda o en esta computadora pide apretar Fn, cámbiala por otra."/>
+        <HBox styleClass="button-row">
+            <ActionButton label="Cambiar atajos" shortcut="A" maxWidth="Infinity" HBox.hgrow="ALWAYS"
+                          onAction="#onShortcutsAction"/>
+        </HBox>
+    </VBox>
     <footer>
         <ActionButton label="Listo" shortcut="Esc" styleClass="primary" onAction="#onCloseAction"/>
     </footer>

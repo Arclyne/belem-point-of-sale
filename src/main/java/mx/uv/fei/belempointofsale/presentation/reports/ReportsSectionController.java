@@ -84,15 +84,17 @@ import mx.uv.fei.belempointofsale.logic.report.SalesBucket;
 import mx.uv.fei.belempointofsale.logic.report.SalesReport;
 import mx.uv.fei.belempointofsale.logic.report.TopProduct;
 import mx.uv.fei.belempointofsale.logic.sale.SaleFigures;
+import mx.uv.fei.belempointofsale.logic.shortcut.ShortcutAction;
 import mx.uv.fei.belempointofsale.presentation.Managers;
 import mx.uv.fei.belempointofsale.presentation.SectionController;
 import mx.uv.fei.belempointofsale.presentation.Workspace;
 import mx.uv.fei.belempointofsale.presentation.control.ActionButton;
 import mx.uv.fei.belempointofsale.presentation.control.ChoiceBar;
-import mx.uv.fei.belempointofsale.presentation.control.QuickKeys;
+import mx.uv.fei.belempointofsale.presentation.control.Keycaps;
 import mx.uv.fei.belempointofsale.presentation.control.ListViews;
 import mx.uv.fei.belempointofsale.presentation.control.Nodes;
 import mx.uv.fei.belempointofsale.presentation.control.PhotoView;
+import mx.uv.fei.belempointofsale.presentation.control.QuickKeys;
 import mx.uv.fei.belempointofsale.presentation.control.RowState;
 import mx.uv.fei.belempointofsale.presentation.control.StatTile;
 import mx.uv.fei.belempointofsale.presentation.credit.CustomerTexts;
@@ -175,7 +177,7 @@ public final class ReportsSectionController implements SectionController {
     private static final String SEE_DETAIL = "ver el detalle de la venta elegida";
     private static final String ENTER = "Enter";
     private static final String NO_LOW_STOCK = "Ningún producto está por agotarse.";
-    private static final String RESTOCK_NOTE = "Para surtir: Productos (F2) → Recibir pedido (F7).";
+    private static final String RESTOCK_NOTE = "Para surtir: Productos (%s) → Recibir pedido (%s).";
     private static final String NO_SUPPLIER = "—";
     private static final String CHIP_LOW = "Por agotarse";
     private static final String CHIP_OUT = "Sin existencias";
@@ -573,7 +575,10 @@ public final class ReportsSectionController implements SectionController {
                                     Nodes.label(STOCK_HEADER, LOW_STOCK),
                                     Nodes.label(MINIMUM_HEADER, LOW_STOCK)),
                             listView),
-                    note(RESTOCK_NOTE));
+                    note(String.format(
+                            RESTOCK_NOTE,
+                            keycap(ShortcutAction.OPEN_PRODUCTS),
+                            keycap(ShortcutAction.RECEIVE_PURCHASE))));
         }
         return content;
     }
@@ -642,5 +647,9 @@ public final class ReportsSectionController implements SectionController {
 
     private Node listCard(Node header, ListView<?> listView) {
         return Nodes.growing(Nodes.column(LIST_CARD, header, Nodes.growing(listView)));
+    }
+
+    private String keycap(ShortcutAction action) {
+        return Keycaps.of(managers.shortcuts().current().keyOf(action));
     }
 }
