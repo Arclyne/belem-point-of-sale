@@ -1842,3 +1842,13 @@
     -fx-background-color: -color-danger-soft;
     -fx-background-radius: 10;
 }
+
+.selected-preview {
+    -fx-spacing: 8;
+    -fx-alignment: center;
+    -fx-padding: 8 0 0 0;
+}
+
+.selected-preview .label {
+    -fx-text-alignment: center;
+}

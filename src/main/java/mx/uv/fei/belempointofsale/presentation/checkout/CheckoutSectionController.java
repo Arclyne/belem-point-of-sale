@@ -53,6 +53,7 @@ import javafx.scene.control.ListView;
 import javafx.scene.control.TextField;
 import javafx.scene.control.TextFormatter;
 import javafx.scene.control.TextFormatter.Change;
+import javafx.scene.image.Image;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.HBox;
@@ -236,6 +237,14 @@ public final class CheckoutSectionController implements SectionController {
     @FXML
     private ActionButton houseActionButton;
     @FXML
+    private VBox selectedPreviewVBox;
+    @FXML
+    private PhotoView selectedPhotoView;
+    @FXML
+    private Label selectedNameLabel;
+    @FXML
+    private VBox shortcutsVBox;
+    @FXML
     private ActionButton stripChargeActionButton;
     @FXML
     private ActionButton stripRemoveActionButton;
@@ -252,6 +261,7 @@ public final class CheckoutSectionController implements SectionController {
     @FXML
     private void initialize() {
         ListViews.install(linesListView, this::buildLineRow);
+        linesListView.getSelectionModel().selectedItemProperty().addListener((_, _, _) -> showSelectedPreview());
         searchTextField.setTextFormatter(new TextFormatter<>(this::interceptQuantityShortcut));
         searchTextField.textProperty().addListener((_, _, _) -> onSearchEdited());
         matchOptionList.setOnPick(this::addMatch);
@@ -699,6 +709,17 @@ public final class CheckoutSectionController implements SectionController {
             saleButton.setDisable(!hasLines);
         }
         showEmptyState();
+        showSelectedPreview();
+    }
+
+    private void showSelectedPreview() {
+        Optional<ProductDTO> selectedProduct = Optional.ofNullable(linesListView.getSelectionModel().getSelectedItem())
+                .map(CartLine::product);
+        Optional<Image> photo = selectedProduct.flatMap(product -> workspace.photos().find(product.imageFile()));
+        selectedPhotoView.show(photo);
+        selectedNameLabel.setText(selectedProduct.map(ProductDTO::name).orElse(NOTHING));
+        Nodes.setShown(selectedPreviewVBox, photo.isPresent());
+        Nodes.setShown(shortcutsVBox, photo.isEmpty());
     }
 
     private void showEmptyState() {
