@@ -12,4 +12,18 @@ public record ProductDraft(
         long initialStockMilli,
         long minimumStockMilli,
         String imageFile) {
+
+    public ProductDraft withImageFile(String newImageFile) {
+        return new ProductDraft(
+                name,
+                barcode,
+                saleUnit,
+                categoryName,
+                supplierName,
+                salePriceCents,
+                costCents,
+                initialStockMilli,
+                minimumStockMilli,
+                newImageFile);
+    }
 }

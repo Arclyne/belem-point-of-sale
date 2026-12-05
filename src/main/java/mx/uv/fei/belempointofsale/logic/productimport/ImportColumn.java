@@ -10,7 +10,10 @@ public enum ImportColumn {
     INITIAL_STOCK("Existencias", false, "Opcional. Cuántos hay ahora. Piezas sin decimales; kg con hasta 3 decimales."),
     MINIMUM_STOCK("Mínimo de existencias", false, "Opcional. La app avisa cuando quedan esos o menos."),
     CATEGORY("Categoría", false, "Opcional. Por ejemplo: Lácteos, Abarrotes, Cerveza."),
-    SUPPLIER("Proveedor", false, "Opcional. A quién se le compra.");
+    SUPPLIER("Proveedor", false, "Opcional. A quién se le compra."),
+    IMAGE("Imagen", false, "Opcional. Pega la foto en la celda de ese producto (en Excel: Insertar, Imágenes, "
+            + "Colocar en celda) o escribe el nombre de su archivo, por ejemplo: coca600.jpg. "
+            + "Si escribes nombres, al importar se pide la carpeta donde están las fotos.");
 
     private static final String REQUIRED_MARK = " *";
 
@@ -30,6 +33,10 @@ public enum ImportColumn {
 
     public boolean isRequired() {
         return isRequired;
+    }
+
+    public boolean canBeAbsent() {
+        return this == IMAGE;
     }
 
     public String instructions() {

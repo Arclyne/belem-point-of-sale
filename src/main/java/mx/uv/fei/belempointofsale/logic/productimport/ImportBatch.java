@@ -42,15 +42,12 @@ final class ImportBatch {
         }
     }
 
-    List<ProductDraft> acceptedDrafts() {
-        return acceptedRows.stream().map(ParsedRow::draft).toList();
+    List<ParsedRow> acceptedRows() {
+        return List.copyOf(acceptedRows);
     }
 
-    ImportReport report() {
-        List<ImportedProduct> importedProducts = acceptedRows.stream()
-                .map(row -> new ImportedProduct(row.rowNumber(), row.draft().name()))
-                .toList();
-        return new ImportReport(importedProducts, rejectedRows);
+    List<RejectedRow> rejectedRows() {
+        return List.copyOf(rejectedRows);
     }
 
     private void accept(ParsedRow parsedRow) {

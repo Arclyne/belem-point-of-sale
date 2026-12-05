@@ -42,7 +42,8 @@ public final class ImportHeader {
     }
 
     public String cell(SpreadsheetRow row, ImportColumn column) {
-        return row.cell(columnIndexes.get(column)).trim();
+        Integer columnIndex = columnIndexes.get(column);
+        return columnIndex == null ? NOTHING : row.cell(columnIndex).trim();
     }
 
     private static Optional<ImportColumn> columnNamed(String headerText) {
@@ -65,7 +66,7 @@ public final class ImportHeader {
             throws InvalidImportFileException {
         List<String> missingNames = new ArrayList<>();
         for (ImportColumn column : ImportColumn.values()) {
-            if (!columnIndexes.containsKey(column)) {
+            if (!columnIndexes.containsKey(column) && !column.canBeAbsent()) {
                 missingNames.add(column.label());
             }
         }

@@ -4,6 +4,7 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -21,7 +22,8 @@ public final class FileProductImageStore implements ProductImageStore {
     private static final String STORED_FORMAT = "jpg";
     private static final String STORED_EXTENSION = ".jpg";
     private static final int ORIGIN = 0;
-    private static final String UNREADABLE_IMAGE_MESSAGE = "The file is not an image that can be read: ";
+    private static final String UNREADABLE_IMAGE_MESSAGE = "The content is not an image that can be read";
+    private static final String EMBEDDED_SOURCE = "embedded in a spreadsheet";
     private static final String IMPORT_FAILED_MESSAGE = "Could not import the product image ";
 
     private final Path imagesDirectory;
@@ -32,14 +34,9 @@ public final class FileProductImageStore implements ProductImageStore {
 
     @Override
     public String importImage(Path sourceFile) throws DataAccessException {
-        String imageFile = UUID.randomUUID() + STORED_EXTENSION;
+        String imageFile;
         try {
-            BufferedImage sourceImage = ImageIO.read(sourceFile.toFile());
-            if (sourceImage == null) {
-                throw new IOException(UNREADABLE_IMAGE_MESSAGE + sourceFile);
-            }
-            Files.createDirectories(imagesDirectory);
-            ImageIO.write(shrink(sourceImage), STORED_FORMAT, imagesDirectory.resolve(imageFile).toFile());
+            imageFile = store(ImageIO.read(sourceFile.toFile()));
         } catch (IOException e) {
             throw new DataAccessException(IMPORT_FAILED_MESSAGE + sourceFile, e);
         }
@@ -47,8 +44,29 @@ public final class FileProductImageStore implements ProductImageStore {
     }
 
     @Override
+    public String importImage(byte[] imageContent) throws DataAccessException {
+        String imageFile;
+        try {
+            imageFile = store(ImageIO.read(new ByteArrayInputStream(imageContent)));
+        } catch (IOException e) {
+            throw new DataAccessException(IMPORT_FAILED_MESSAGE + EMBEDDED_SOURCE, e);
+        }
+        return imageFile;
+    }
+
+    @Override
     public Path resolve(String imageFile) {
         return imagesDirectory.resolve(imageFile);
+    }
+
+    private String store(BufferedImage sourceImage) throws IOException {
+        if (sourceImage == null) {
+            throw new IOException(UNREADABLE_IMAGE_MESSAGE);
+        }
+        String imageFile = UUID.randomUUID() + STORED_EXTENSION;
+        Files.createDirectories(imagesDirectory);
+        ImageIO.write(shrink(sourceImage), STORED_FORMAT, imagesDirectory.resolve(imageFile).toFile());
+        return imageFile;
     }
 
     private BufferedImage shrink(BufferedImage sourceImage) {

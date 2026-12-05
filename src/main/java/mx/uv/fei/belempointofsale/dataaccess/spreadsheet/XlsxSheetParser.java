@@ -23,7 +23,9 @@ final class XlsxSheetParser {
     private static final String TEXT_ELEMENT = "t";
     private static final String REFERENCE_ATTRIBUTE = "r";
     private static final String TYPE_ATTRIBUTE = "t";
+    private static final String VALUE_METADATA_ATTRIBUTE = "vm";
     private static final String SHARED_STRING_TYPE = "s";
+    private static final String ERROR_TYPE = "e";
     private static final String NUMBER_TYPE = "n";
     private static final String EMPTY_CELL = "";
     private static final int EXCEL_SIGNIFICANT_DIGITS = 15;
@@ -37,18 +39,20 @@ final class XlsxSheetParser {
     private final XMLStreamReader reader;
     private final List<String> sharedStrings;
     private final List<SpreadsheetRow> rows = new ArrayList<>();
+    private final List<XlsxPictureCell> pictureCells = new ArrayList<>();
     private final Map<Integer, String> rowCells = new TreeMap<>();
     private final StringBuilder cellText = new StringBuilder();
     private int rowNumber = NO_ROW;
     private int columnIndex = NO_COLUMN;
     private String cellType = NUMBER_TYPE;
+    private String valueMetadataNumber;
 
     XlsxSheetParser(XMLStreamReader reader, List<String> sharedStrings) {
         this.reader = reader;
         this.sharedStrings = sharedStrings;
     }
 
-    List<SpreadsheetRow> parseRows() throws XMLStreamException, ZipException {
+    XlsxSheetContent parseSheet() throws XMLStreamException, ZipException {
         while (reader.hasNext()) {
             int event = reader.next();
             if (event == XMLStreamConstants.START_ELEMENT) {
@@ -57,7 +61,7 @@ final class XlsxSheetParser {
                 onEnd(reader.getLocalName());
             }
         }
-        return List.copyOf(rows);
+        return new XlsxSheetContent(rows, pictureCells);
     }
 
     private void onStart(String elementName) throws XMLStreamException {
@@ -72,7 +76,7 @@ final class XlsxSheetParser {
 
     private void onEnd(String elementName) throws ZipException {
         switch (elementName) {
-            case CELL_ELEMENT -> rowCells.put(columnIndex, cellValue());
+            case CELL_ELEMENT -> finishCell();
             case ROW_ELEMENT -> finishRow();
             default -> {
             }
@@ -91,7 +95,16 @@ final class XlsxSheetParser {
         String type = reader.getAttributeValue(null, TYPE_ATTRIBUTE);
         columnIndex = reference == null ? columnIndex + 1 : columnIndexOf(reference);
         cellType = type == null ? NUMBER_TYPE : type;
+        valueMetadataNumber = reader.getAttributeValue(null, VALUE_METADATA_ATTRIBUTE);
         cellText.setLength(0);
+    }
+
+    private void finishCell() throws ZipException {
+        boolean isRichValue = valueMetadataNumber != null && cellType.equals(ERROR_TYPE);
+        if (isRichValue) {
+            pictureCells.add(new XlsxPictureCell(rowNumber, Integer.parseInt(valueMetadataNumber.trim())));
+        }
+        rowCells.put(columnIndex, isRichValue ? EMPTY_CELL : cellValue());
     }
 
     private void finishRow() {

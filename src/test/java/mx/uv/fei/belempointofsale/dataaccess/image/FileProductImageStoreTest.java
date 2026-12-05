@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.awt.image.BufferedImage;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -36,6 +37,26 @@ class FileProductImageStoreTest {
         BufferedImage storedImage = ImageIO.read(imageStore.resolve(imageFile).toFile());
         assertEquals(EXPECTED_WIDTH, storedImage.getWidth());
         assertEquals(EXPECTED_HEIGHT, storedImage.getHeight());
+    }
+
+    @Test
+    void importImage_PhotoContent_StoresCopyShrunkToLimit() throws IOException, DataAccessException {
+        ByteArrayOutputStream photoContent = new ByteArrayOutputStream();
+        ImageIO.write(new BufferedImage(SOURCE_WIDTH, SOURCE_HEIGHT, BufferedImage.TYPE_INT_RGB), "jpg", photoContent);
+        ProductImageStore imageStore = new FileProductImageStore(temporaryDirectory.resolve("images"));
+
+        String imageFile = imageStore.importImage(photoContent.toByteArray());
+
+        BufferedImage storedImage = ImageIO.read(imageStore.resolve(imageFile).toFile());
+        assertEquals(EXPECTED_WIDTH, storedImage.getWidth());
+        assertEquals(EXPECTED_HEIGHT, storedImage.getHeight());
+    }
+
+    @Test
+    void importImage_ContentThatIsNotAnImage_ThrowsDataAccessException() {
+        ProductImageStore imageStore = new FileProductImageStore(temporaryDirectory.resolve("images"));
+
+        assertThrows(DataAccessException.class, () -> imageStore.importImage(new byte[] {1, 2, 3}));
     }
 
     @Test

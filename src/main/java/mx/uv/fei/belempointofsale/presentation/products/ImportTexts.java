@@ -33,6 +33,13 @@ public final class ImportTexts {
     private static final String BARCODE_EXISTS = "Ese código ya es de «%s» en la app.";
     private static final String NAME_REPEATED = "El nombre se repite: ya viene en el renglón %s.";
     private static final String BARCODE_REPEATED = "El código se repite: ya viene en el renglón %s.";
+    private static final String IMAGE_NOT_FOUND = "Quedó sin foto: no se encontró «%s» en la carpeta.";
+    private static final String IMAGE_FILE_UNREADABLE = "Quedó sin foto: «%s» no se pudo leer. Usa una foto JPG o PNG.";
+    private static final String PASTED_IMAGE_UNREADABLE =
+            "Quedó sin foto: la que está pegada en el Excel no se pudo leer. Usa una foto JPG o PNG.";
+    private static final String SEVERAL_IMAGES = "Quedó sin foto: hay %s fotos en su renglón y no se sabe cuál es la suya.";
+    private static final String IMAGE_COVERS_OTHER_ROWS =
+            "Su foto también tapa otros renglones del Excel. Revisa en la app que sea la correcta.";
 
     private ImportTexts() {
     }
@@ -79,7 +86,12 @@ public final class ImportTexts {
             case NAME_EXISTS -> message = String.format(NAME_EXISTS, detail);
             case BARCODE_EXISTS -> message = String.format(BARCODE_EXISTS, detail);
             case NAME_REPEATED_IN_FILE -> message = String.format(NAME_REPEATED, detail);
-            default -> message = String.format(BARCODE_REPEATED, detail);
+            case BARCODE_REPEATED_IN_FILE -> message = String.format(BARCODE_REPEATED, detail);
+            case IMAGE_NOT_FOUND -> message = String.format(IMAGE_NOT_FOUND, detail);
+            case IMAGE_UNREADABLE -> message = detail.isEmpty()
+                    ? PASTED_IMAGE_UNREADABLE : String.format(IMAGE_FILE_UNREADABLE, detail);
+            case SEVERAL_IMAGES_IN_ROW -> message = String.format(SEVERAL_IMAGES, detail);
+            default -> message = IMAGE_COVERS_OTHER_ROWS;
         }
         return message;
     }
