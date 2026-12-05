@@ -52,7 +52,11 @@
             <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="movement-scroll" VBox.vgrow="ALWAYS">
                 <VBox fx:id="movementsVBox"/>
             </ScrollPane>
-            <Label styleClass="t15, bold, ink2" text="Conteos anteriores"/>
+            <HBox styleClass="movements-head">
+                <Label styleClass="t15, bold, ink2" text="Conteos anteriores" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                <ActionButton fx:id="historyActionButton" label="Ver todos" shortcut="F8" styleClass="small"
+                              onAction="#onHistoryAction"/>
+            </HBox>
             <VBox fx:id="countsVBox"/>
         </VBox>
     </HBox>

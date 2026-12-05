@@ -65,7 +65,8 @@ public final class ShortcutsDialogController implements OverlayDialog {
             Map.entry(ShortcutAction.NEW_CUSTOMER, "Cliente nuevo"),
             Map.entry(ShortcutAction.RENAME_CUSTOMER, "Renombrar al cliente"),
             Map.entry(ShortcutAction.SHOW_LAST_CREDIT_SALE, "Ver su última compra fiada"),
-            Map.entry(ShortcutAction.WITHDRAW_CASH, "Sacar dinero"));
+            Map.entry(ShortcutAction.WITHDRAW_CASH, "Sacar dinero"),
+            Map.entry(ShortcutAction.SHOW_CASH_COUNTS, "Ver todos los conteos"));
     private static final Set<KeyCode> MODIFIER_KEYS = Set.of(
             KeyCode.CONTROL, KeyCode.SHIFT, KeyCode.ALT, KeyCode.ALT_GRAPH, KeyCode.META, KeyCode.COMMAND,
             KeyCode.WINDOWS);

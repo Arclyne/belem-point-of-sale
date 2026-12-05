@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+<?import mx.uv.fei.belempointofsale.presentation.control.ActionButton?>
+<?import mx.uv.fei.belempointofsale.presentation.control.DialogFrame?>
+<?import mx.uv.fei.belempointofsale.presentation.reports.PeriodBar?>
+
+<DialogFrame title="Historial de conteos" icon="WALLET" maxWidth="1160" prefWidth="1160"
+             styleClass="count-history-dialog"
+             xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+             fx:controller="mx.uv.fei.belempointofsale.presentation.cash.CashHistoryDialogController">
+    <PeriodBar fx:id="periodBar"/>
+    <Label fx:id="emptyLabel" styleClass="t17, semibold, ink2, count-history-empty" wrapText="true" maxWidth="Infinity"
+           text="No se contó la caja en estas fechas."/>
+    <HBox fx:id="historyHBox" styleClass="count-history">
+        <VBox styleClass="list-card, count-history-list">
+            <ListView fx:id="countsListView" styleClass="plain-list" VBox.vgrow="ALWAYS"/>
+        </VBox>
+        <VBox styleClass="count-history-detail" HBox.hgrow="ALWAYS">
+            <VBox>
+                <Label fx:id="detailTitleLabel" styleClass="t19, bold"/>
+                <Label fx:id="detailNoteLabel" styleClass="t14, medium, ink2"/>
+            </VBox>
+            <HBox styleClass="count-history-columns" VBox.vgrow="ALWAYS">
+                <VBox fx:id="figuresVBox" styleClass="box-neutral, totals, count-history-figures"
+                      maxHeight="-Infinity"/>
+                <VBox styleClass="count-history-movements" HBox.hgrow="ALWAYS">
+                    <VBox fx:id="movementsColumnVBox" styleClass="count-history-movement-list" VBox.vgrow="ALWAYS">
+                        <Label styleClass="t15, bold, ink2" text="Movimientos de ese periodo"/>
+                        <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="movement-scroll"
+                                    VBox.vgrow="ALWAYS">
+                            <VBox fx:id="movementsVBox"/>
+                        </ScrollPane>
+                    </VBox>
+                </VBox>
+            </HBox>
+        </VBox>
+    </HBox>
+    <footer>
+        <Label styleClass="keycap" text="↑ ↓"/>
+        <Label styleClass="t14, medium, ink2" text="elige el conteo"/>
+        <Label styleClass="keycap" text="← →"/>
+        <Label styleClass="t14, medium, ink2" text="cambia las fechas"/>
+        <Label styleClass="keycap, strip-only" text="Ctrl + D S M R"/>
+        <Label styleClass="t14, medium, ink2, strip-only" text="día, semana, mes, rango"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <ActionButton label="Listo" shortcut="Enter" styleClass="primary, wide" onAction="#onCloseAction"/>
+    </footer>
+</DialogFrame>

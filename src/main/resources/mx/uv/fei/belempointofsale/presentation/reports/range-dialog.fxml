@@ -33,12 +33,12 @@
         <Label styleClass="keycap" text="← → ↑ ↓"/>
         <Label styleClass="t14, medium, ink2" text="mueve"/>
         <Label styleClass="keycap" text="Enter"/>
-        <Label styleClass="t14, medium, ink2" text="marca el día; otra vez, ver reporte"/>
+        <Label styleClass="t14, medium, ink2" text="marca el día; otra vez, aplica"/>
         <Label styleClass="keycap" text="H"/>
         <Label styleClass="t14, medium, ink2" text="hoy"/>
     </HBox>
     <footer>
         <ActionButton label="Cancelar" shortcut="Esc" onAction="#onCancelAction"/>
-        <ActionButton label="Ver reporte" shortcut="F12" styleClass="primary, wide" onAction="#onApplyAction"/>
+        <ActionButton label="Ver estas fechas" shortcut="F12" styleClass="primary, wide" onAction="#onApplyAction"/>
     </footer>
 </DialogFrame>

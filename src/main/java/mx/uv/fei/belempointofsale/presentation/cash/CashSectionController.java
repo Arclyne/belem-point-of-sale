@@ -8,17 +8,11 @@ import static mx.uv.fei.belempointofsale.presentation.control.Styles.INK;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.INK2;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.MEDIUM;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.MONO;
-import static mx.uv.fei.belempointofsale.presentation.control.Styles.MOVEMENT_ROW_MOVEMENT;
-import static mx.uv.fei.belempointofsale.presentation.control.Styles.MOVEMENT_TILE;
-import static mx.uv.fei.belempointofsale.presentation.control.Styles.MOVEMENT_TILE_OK;
-import static mx.uv.fei.belempointofsale.presentation.control.Styles.MOVEMENT_TILE_WARNING;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.PANEL_NOTE;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.ROW_MAIN;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.SEMIBOLD;
-import static mx.uv.fei.belempointofsale.presentation.control.Styles.T13;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.T14;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.T16;
-import static mx.uv.fei.belempointofsale.presentation.control.Styles.T17;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.T18;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.T21;
 import static mx.uv.fei.belempointofsale.presentation.control.Styles.WARNING_INK;
@@ -49,16 +43,13 @@ import mx.uv.fei.belempointofsale.presentation.control.Keycaps;
 import mx.uv.fei.belempointofsale.presentation.control.Nodes;
 import mx.uv.fei.belempointofsale.presentation.format.DateLabels;
 import mx.uv.fei.belempointofsale.presentation.format.Formats;
-import mx.uv.fei.belempointofsale.presentation.icon.Icon;
 
 
 public final class CashSectionController implements SectionController {
 
     private static final int SHOWN_COUNTS = 3;
     private static final long NO_CASH = 0;
-    private static final double MOVEMENT_ICON_SIZE = 18;
     private static final String NOTHING = "";
-    private static final String DETAIL_SEPARATOR = " · ";
     private static final String COUNTED_AT = "contado %s a las %s";
     private static final String BASE = "Había al contar";
     private static final String CASH_SALES = "Ventas en efectivo";
@@ -78,15 +69,7 @@ public final class CashSectionController implements SectionController {
     private static final String NO_WITHDRAWALS = "nada";
     private static final String ADDS = "+ ";
     private static final String TAKES = "− ";
-    private static final String PLUS = "+";
-    private static final String MINUS = "−";
     private static final String NO_MOVEMENTS = "Nada desde el último conteo.";
-    private static final String SALE = "Venta";
-    private static final String SALE_ON_CREDIT = "Total %s · fiado a %s %s";
-    private static final String PAYMENT_FROM = "Abono de %s";
-    private static final String REFUND = "Devolución";
-    private static final String REFUND_LOWERED_DEBT = "bajó la deuda de %s %s";
-    private static final String WITHDRAWAL = "Sacaron dinero";
     private static final String FIRST_COUNT = "Primer conteo";
     private static final String FIRST_COUNT_NOTE = "Listo: en la caja hay %s";
     private static final String FIRST_COUNT_TEXT = "Desde ahora la app suma lo que entra y resta lo que sale.";
@@ -120,6 +103,8 @@ public final class CashSectionController implements SectionController {
 
     @FXML
     private ActionButton withdrawActionButton;
+    @FXML
+    private ActionButton historyActionButton;
 
     public CashSectionController(Managers managers, Workspace workspace) {
         this.managers = managers;
@@ -129,6 +114,7 @@ public final class CashSectionController implements SectionController {
     @Override
     public void activate() {
         withdrawActionButton.setShortcut(keycap(ShortcutAction.WITHDRAW_CASH));
+        historyActionButton.setShortcut(keycap(ShortcutAction.SHOW_CASH_COUNTS));
         try {
             status = managers.cash().findStatus();
             Nodes.setShown(firstCountVBox, status.isEmpty());
@@ -149,6 +135,7 @@ public final class CashSectionController implements SectionController {
         switch (event.getCode()) {
             case ENTER, F12 -> onCountAction();
             case F7 -> onWithdrawAction();
+            case F8 -> onHistoryAction();
             case ESCAPE -> noteBannerView.hide();
             default -> isHandled = false;
         }
@@ -171,6 +158,16 @@ public final class CashSectionController implements SectionController {
             Optional<CashWithdrawalDialogController> withdrawalDialog =
                     workspace.openDialog(CashWithdrawalDialogController.VIEW);
             withdrawalDialog.ifPresent(dialog -> dialog.open(status.get().expectedCents(), this::onWithdrawn));
+        }
+    }
+
+    @FXML
+    private void onHistoryAction() {
+        if (status.isPresent()) {
+            noteBannerView.hide();
+            Optional<CashHistoryDialogController> historyDialog =
+                    workspace.openDialog(CashHistoryDialogController.VIEW);
+            historyDialog.ifPresent(CashHistoryDialogController::open);
         }
     }
 
@@ -240,61 +237,9 @@ public final class CashSectionController implements SectionController {
         if (movements.isEmpty()) {
             movementsVBox.getChildren().setAll(Nodes.wrapping(NO_MOVEMENTS, T16, SEMIBOLD, INK2, PANEL_NOTE));
         } else {
-            movementsVBox.getChildren().setAll(movements.stream().map(this::buildMovement).toList());
+            movementsVBox.getChildren().setAll(
+                    CashRows.movements(movements, moment -> DateLabels.recent(moment, workspace.today())));
         }
-    }
-
-    private Node buildMovement(CashMovementDTO movement) {
-        Icon icon;
-        String title;
-        String detail = NOTHING;
-        String tileStyle;
-        switch (movement.kind()) {
-            case SALE -> {
-                icon = Icon.CART;
-                title = SALE;
-                tileStyle = MOVEMENT_TILE;
-                if (movement.relatedCents() > 0) {
-                    detail = String.format(
-                            SALE_ON_CREDIT,
-                            Formats.money(movement.cashCents() + movement.relatedCents()),
-                            movement.customerName(),
-                            Formats.money(movement.relatedCents()));
-                }
-            }
-            case PAYMENT -> {
-                icon = Icon.CASH;
-                title = String.format(PAYMENT_FROM, movement.customerName());
-                tileStyle = MOVEMENT_TILE_OK;
-            }
-            case RETURN -> {
-                icon = Icon.ARROW_LEFT;
-                title = REFUND;
-                tileStyle = MOVEMENT_TILE_WARNING;
-                if (movement.relatedCents() > 0) {
-                    detail = String.format(
-                            REFUND_LOWERED_DEBT, movement.customerName(), Formats.money(movement.relatedCents()));
-                }
-            }
-            default -> {
-                icon = Icon.ARROW_LEFT;
-                title = WITHDRAWAL;
-                tileStyle = MOVEMENT_TILE_WARNING;
-                detail = movement.note();
-            }
-        }
-        String when = DateLabels.recent(movement.occurredAt(), workspace.today());
-        VBox texts = Nodes.column(
-                ROW_MAIN,
-                Nodes.wrapping(title, T16, BOLD),
-                Nodes.wrapping(detail.isEmpty() ? when : when + DETAIL_SEPARATOR + detail, T13, MEDIUM, INK2));
-        return Nodes.row(
-                MOVEMENT_ROW_MOVEMENT,
-                Nodes.row(tileStyle, Nodes.icon(icon, MOVEMENT_ICON_SIZE)),
-                Nodes.growing(texts),
-                Nodes.label(
-                        (movement.isCashOut() ? MINUS : PLUS) + Formats.money(movement.cashCents()),
-                        T17, MONO, BOLD, movement.isCashOut() ? WARNING_INK : INK));
     }
 
     private void showCounts(List<CashCountDTO> counts) {

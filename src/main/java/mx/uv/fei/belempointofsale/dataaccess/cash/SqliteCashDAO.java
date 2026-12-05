@@ -5,6 +5,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 import mx.uv.fei.belempointofsale.dataaccess.ConnectionProvider;
 import mx.uv.fei.belempointofsale.dataaccess.DataAccessException;
@@ -36,6 +37,21 @@ public final class SqliteCashDAO implements CashDAO {
             ORDER BY cash_count_id DESC
             LIMIT ?
             """;
+    private static final String SQL_SELECT_COUNTS_BETWEEN = """
+            SELECT counted_at, COALESCE(expected_cash_cents, counted_cash_cents) AS expected_cents,
+                   counted_cash_cents, expected_cash_cents IS NULL AS is_first
+            FROM cash_count
+            WHERE counted_at >= ? AND counted_at < ?
+            ORDER BY cash_count_id DESC
+            """;
+    private static final String SQL_SELECT_COUNT_BEFORE = """
+            SELECT counted_at, COALESCE(expected_cash_cents, counted_cash_cents) AS expected_cents,
+                   counted_cash_cents, expected_cash_cents IS NULL AS is_first
+            FROM cash_count
+            WHERE counted_at < ?
+            ORDER BY cash_count_id DESC
+            LIMIT 1
+            """;
     private static final String SQL_INSERT_COUNT =
             "INSERT INTO cash_count (counted_at, expected_cash_cents, counted_cash_cents) VALUES (?, ?, ?)";
     private static final String SQL_INSERT_WITHDRAWAL =
@@ -46,26 +62,27 @@ public final class SqliteCashDAO implements CashDAO {
                    s.sale_id AS sort_id
             FROM sale s
             LEFT JOIN customer c ON c.customer_id = s.customer_id
-            WHERE s.sold_at > ?
+            WHERE s.sold_at > ? AND s.sold_at <= ?
             UNION ALL
             SELECT 'PAYMENT', p.paid_at, p.amount_cents, c.name, '', 0, p.customer_payment_id
             FROM customer_payment p
             JOIN customer c ON c.customer_id = p.customer_id
-            WHERE p.paid_at > ?
+            WHERE p.paid_at > ? AND p.paid_at <= ?
             UNION ALL
             SELECT 'RETURN', r.returned_at, r.cash_refunded_cents, COALESCE(c.name, ''), '',
                    r.credit_reduced_cents, r.sale_return_id
             FROM sale_return r
             JOIN sale s ON s.sale_id = r.sale_id
             LEFT JOIN customer c ON c.customer_id = s.customer_id
-            WHERE r.returned_at > ?
+            WHERE r.returned_at > ? AND r.returned_at <= ?
             UNION ALL
             SELECT 'WITHDRAWAL', w.withdrawn_at, w.amount_cents, '', COALESCE(w.note, ''), 0, w.cash_withdrawal_id
             FROM cash_withdrawal w
-            WHERE w.withdrawn_at > ?
+            WHERE w.withdrawn_at > ? AND w.withdrawn_at <= ?
             ORDER BY occurred_at DESC, sort_id DESC
             """;
     private static final long NO_PURCHASE = 0;
+    private static final LocalDateTime OPEN_END = LocalDateTime.of(9999, 12, 31, 23, 59, 59);
     private static final String READ_COUNTS_FAILED_MESSAGE = "Could not read the cash counts";
     private static final String INSERT_COUNT_FAILED_MESSAGE = "Could not save the cash count";
     private static final String INSERT_WITHDRAWAL_FAILED_MESSAGE = "Could not save the cash withdrawal";
@@ -96,8 +113,36 @@ public final class SqliteCashDAO implements CashDAO {
 
     @Override
     public List<CashMovementDTO> findMovementsAfter(LocalDateTime moment) throws DataAccessException {
-        String momentText = SqlDateTime.toText(moment);
-        return session.read(READ_MOVEMENTS_FAILED_MESSAGE, connection -> selectMovements(connection, momentText));
+        return findMovementsBetween(moment, OPEN_END);
+    }
+
+    @Override
+    public List<CashCountDTO> findCountsBetween(LocalDateTime startInclusive, LocalDateTime endExclusive)
+            throws DataAccessException {
+        return session.read(
+                READ_COUNTS_FAILED_MESSAGE,
+                connection -> SqlStatement.of(connection, SQL_SELECT_COUNTS_BETWEEN)
+                        .with(SqlDateTime.toText(startInclusive))
+                        .with(SqlDateTime.toText(endExclusive))
+                        .list(this::mapCount));
+    }
+
+    @Override
+    public Optional<CashCountDTO> findCountBefore(LocalDateTime moment) throws DataAccessException {
+        return session.read(
+                READ_COUNTS_FAILED_MESSAGE,
+                connection -> SqlStatement.of(connection, SQL_SELECT_COUNT_BEFORE)
+                        .with(SqlDateTime.toText(moment))
+                        .first(this::mapCount));
+    }
+
+    @Override
+    public List<CashMovementDTO> findMovementsBetween(LocalDateTime afterMoment, LocalDateTime untilMoment)
+            throws DataAccessException {
+        String afterText = SqlDateTime.toText(afterMoment);
+        String untilText = SqlDateTime.toText(untilMoment);
+        return session.read(
+                READ_MOVEMENTS_FAILED_MESSAGE, connection -> selectMovements(connection, afterText, untilText));
     }
 
     private long insertCashCount(Connection connection, CashCountDTO count) throws SQLException {
@@ -117,12 +162,17 @@ public final class SqliteCashDAO implements CashDAO {
                 .insert();
     }
 
-    private List<CashMovementDTO> selectMovements(Connection connection, String momentText) throws SQLException {
+    private List<CashMovementDTO> selectMovements(Connection connection, String afterText, String untilText)
+            throws SQLException {
         return SqlStatement.of(connection, SQL_SELECT_MOVEMENTS)
-                .with(momentText)
-                .with(momentText)
-                .with(momentText)
-                .with(momentText)
+                .with(afterText)
+                .with(untilText)
+                .with(afterText)
+                .with(untilText)
+                .with(afterText)
+                .with(untilText)
+                .with(afterText)
+                .with(untilText)
                 .list(this::mapMovement);
     }
 

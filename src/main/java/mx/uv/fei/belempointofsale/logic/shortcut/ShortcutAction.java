@@ -18,7 +18,8 @@ public enum ShortcutAction {
     NEW_CUSTOMER(ShortcutScope.CREDIT, "F6"),
     RENAME_CUSTOMER(ShortcutScope.CREDIT, "F7"),
     SHOW_LAST_CREDIT_SALE(ShortcutScope.CREDIT, "F8"),
-    WITHDRAW_CASH(ShortcutScope.CASH, "F7");
+    WITHDRAW_CASH(ShortcutScope.CASH, "F7"),
+    SHOW_CASH_COUNTS(ShortcutScope.CASH, "F8");
 
     private final ShortcutScope scope;
     private final ShortcutKey defaultKey;
