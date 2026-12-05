@@ -15,9 +15,9 @@ jobs:
   windows:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '25'
@@ -44,7 +44,7 @@ jobs:
             --runtime-image target/runtime --icon packaging/Belem.ico --dest target/dist
           Compress-Archive -Path target/dist/$env:APP_NAME -DestinationPath target/Belem-windows.zip
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: Belem-windows-zip
           path: target/Belem-windows.zip
@@ -67,7 +67,7 @@ jobs:
             --vendor $env:APP_NAME --win-menu --win-shortcut --win-per-user-install --win-upgrade-uuid $env:UPGRADE_UUID `
             --dest target/installer
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: steps.msi.outcome == 'success'
         with:
           name: Belem-windows-instalador
