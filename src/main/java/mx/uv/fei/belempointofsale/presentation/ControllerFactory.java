@@ -7,6 +7,7 @@ import java.util.function.Supplier;
 
 import javafx.util.Callback;
 import mx.uv.fei.belempointofsale.presentation.cash.CashCountDialogController;
+import mx.uv.fei.belempointofsale.presentation.cash.CashHistoryDialogController;
 import mx.uv.fei.belempointofsale.presentation.cash.CashSectionController;
 import mx.uv.fei.belempointofsale.presentation.cash.CashWithdrawalDialogController;
 import mx.uv.fei.belempointofsale.presentation.checkout.CheckoutSectionController;
@@ -57,6 +58,7 @@ public final class ControllerFactory implements Callback<Class<?>, Object> {
         register(CashSectionController.class, () -> new CashSectionController(managers, workspace));
         register(CashCountDialogController.class, () -> new CashCountDialogController(managers, workspace));
         register(CashWithdrawalDialogController.class, () -> new CashWithdrawalDialogController(managers, workspace));
+        register(CashHistoryDialogController.class, () -> new CashHistoryDialogController(managers, workspace));
         register(ReportsSectionController.class, () -> new ReportsSectionController(managers, workspace));
         register(SaleDetailDialogController.class, () -> new SaleDetailDialogController(managers, workspace));
         register(ReturnDialogController.class, () -> new ReturnDialogController(managers, workspace));

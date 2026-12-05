@@ -1928,3 +1928,82 @@
     -fx-font-family: "Atkinson Hyperlegible Next SemiBold";
     -fx-font-size: 17px;
 }
+
+.count-history {
+    -fx-spacing: 16;
+    -fx-min-height: 404;
+    -fx-pref-height: 404;
+}
+
+.count-history-list {
+    -fx-min-width: 384;
+    -fx-pref-width: 384;
+    -fx-max-width: 384;
+}
+
+.count-history-detail {
+    -fx-spacing: 8;
+}
+
+.count-history-columns {
+    -fx-spacing: 14;
+}
+
+.count-history-figures {
+    -fx-spacing: 6;
+    -fx-min-width: 356;
+    -fx-pref-width: 356;
+    -fx-max-width: 356;
+}
+
+.count-history-movement-list {
+    -fx-spacing: 6;
+}
+
+.count-history-empty {
+    -fx-min-height: 404;
+    -fx-alignment: center;
+}
+
+.strip-only {
+    visibility: hidden;
+    -fx-managed: false;
+}
+
+.strip .strip-only {
+    visibility: visible;
+    -fx-managed: true;
+}
+
+.compact .count-history-dialog .dialog-body { -fx-spacing: 10; -fx-padding: 4 24 12 24; }
+.compact .count-history-dialog .dialog-footer { -fx-padding: 10 24 10 24; }
+.compact .count-history-dialog .period-bar { -fx-spacing: 10; }
+.compact .count-history-dialog .choice { -fx-padding: 0 8 0 8; }
+.compact .count-history-dialog .range-text { -fx-min-width: 170; -fx-pref-width: 170; }
+.compact .count-history { -fx-min-height: 300; -fx-pref-height: 300; }
+.compact .count-history-empty { -fx-min-height: 300; }
+.compact .count-history-list { -fx-min-width: 392; -fx-pref-width: 392; -fx-max-width: 392; }
+.compact .count-history-figures {
+    -fx-min-width: 322;
+    -fx-pref-width: 322;
+    -fx-max-width: 322;
+    -fx-padding: 8 14 8 14;
+    -fx-spacing: 1;
+}
+.compact .count-history-figures .value-row-label { -fx-font-size: 14px; }
+.compact .count-history-figures .value-row-value { -fx-font-size: 16px; }
+.compact .count-history-figures .value-row-large .value-row-value { -fx-font-size: 21px; }
+
+.strip .count-history-dialog .choice .keycap { visibility: hidden; -fx-managed: false; }
+.strip .count-history-dialog .dialog-footer .action-button { -fx-min-height: 44; -fx-pref-height: 44; }
+.strip .count-history { -fx-min-height: 246; -fx-pref-height: 246; }
+.strip .count-history-empty { -fx-min-height: 246; }
+.strip .count-history-figures {
+    -fx-min-width: 380;
+    -fx-pref-width: 380;
+    -fx-max-width: 380;
+    -fx-padding: 4 14 4 14;
+    -fx-spacing: 0;
+}
+.strip .count-history-detail { -fx-spacing: 4; }
+.strip .count-history-movements { visibility: hidden; -fx-managed: false; }

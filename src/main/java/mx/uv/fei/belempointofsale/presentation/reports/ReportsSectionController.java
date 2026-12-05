@@ -79,7 +79,6 @@ import mx.uv.fei.belempointofsale.logic.product.ProductFilter;
 import mx.uv.fei.belempointofsale.logic.product.ProductSearch;
 import mx.uv.fei.belempointofsale.logic.report.BucketSize;
 import mx.uv.fei.belempointofsale.logic.report.RangeStep;
-import mx.uv.fei.belempointofsale.logic.report.ReportRange;
 import mx.uv.fei.belempointofsale.logic.report.SalesBucket;
 import mx.uv.fei.belempointofsale.logic.report.SalesReport;
 import mx.uv.fei.belempointofsale.logic.report.TopProduct;
@@ -88,7 +87,6 @@ import mx.uv.fei.belempointofsale.logic.shortcut.ShortcutAction;
 import mx.uv.fei.belempointofsale.presentation.Managers;
 import mx.uv.fei.belempointofsale.presentation.SectionController;
 import mx.uv.fei.belempointofsale.presentation.Workspace;
-import mx.uv.fei.belempointofsale.presentation.control.ActionButton;
 import mx.uv.fei.belempointofsale.presentation.control.ChoiceBar;
 import mx.uv.fei.belempointofsale.presentation.control.Keycaps;
 import mx.uv.fei.belempointofsale.presentation.control.ListViews;
@@ -110,10 +108,7 @@ public final class ReportsSectionController implements SectionController {
     private static final List<String> TAB_SHORTCUTS = List.of("1", "2", "3", "4", "5");
     private static final List<KeyCode> STEP_KEYS = List.of(KeyCode.D, KeyCode.S, KeyCode.M, KeyCode.R);
     private static final List<String> STEP_SHORTCUTS = List.of("D", "S", "M", "R");
-    private static final List<String> STEP_TITLES = List.of("Día", "Semana", "Mes", "Rango…");
-    private static final List<RangeStep> STEPS =
-            List.of(RangeStep.DAY, RangeStep.WEEK, RangeStep.MONTH, RangeStep.SPAN);
-    private static final int RANGE_CHOICE = STEPS.indexOf(RangeStep.SPAN);
+    private static final String TODAY_SHORTCUT = "H";
     private static final long MAX_WEEKDAY_BARS = 7;
     private static final int SUMMARY_TAB = 0;
     private static final int TOP_PRODUCTS_TAB = 1;
@@ -192,24 +187,11 @@ public final class ReportsSectionController implements SectionController {
     private final Managers managers;
     private final Workspace workspace;
     private Optional<ListView<SaleDTO>> salesListView = Optional.empty();
-    private Optional<ReportRange> shownRange = Optional.empty();
 
     @FXML
     private ChoiceBar tabChoiceBar;
     @FXML
-    private HBox periodHBox;
-    @FXML
-    private ChoiceBar periodChoiceBar;
-    @FXML
-    private ActionButton previousRangeButton;
-    @FXML
-    private ActionButton nextRangeButton;
-    @FXML
-    private Label rangeNameLabel;
-    @FXML
-    private Label rangeDetailLabel;
-    @FXML
-    private ActionButton todayButton;
+    private PeriodBar periodBar;
     @FXML
     private Label currentStateLabel;
     @FXML
@@ -225,9 +207,9 @@ public final class ReportsSectionController implements SectionController {
         tabChoiceBar.setOptions(TAB_TITLES);
         tabChoiceBar.setShortcuts(TAB_SHORTCUTS);
         tabChoiceBar.setOnChoice(_ -> showReport());
-        periodChoiceBar.setOptions(STEP_TITLES);
-        periodChoiceBar.setShortcuts(STEP_SHORTCUTS);
-        periodChoiceBar.setOnChoice(this::choosePeriod);
+        periodBar.attach(workspace, RangeStep.DAY);
+        periodBar.setShortcuts(STEP_SHORTCUTS, TODAY_SHORTCUT);
+        periodBar.setOnRangeChosen(_ -> showReport());
     }
 
     @Override
@@ -241,11 +223,11 @@ public final class ReportsSectionController implements SectionController {
         boolean isPeriodReport = tabChoiceBar.selectedIndex() <= SALES_TAB;
         boolean isHandled = true;
         if (isPeriodReport && keyCode == KeyCode.RIGHT) {
-            onNextRangeAction();
+            periodBar.showNext();
         } else if (isPeriodReport && keyCode == KeyCode.LEFT) {
-            onPreviousRangeAction();
+            periodBar.showPrevious();
         } else if (isPeriodReport && keyCode == KeyCode.HOME) {
-            onTodayAction();
+            periodBar.showToday();
         } else if (keyCode == KeyCode.DOWN) {
             salesListView.ifPresent(listView -> ListViews.move(listView, NEXT));
         } else if (keyCode == KeyCode.UP) {
@@ -267,74 +249,24 @@ public final class ReportsSectionController implements SectionController {
         if (tabIndex.isPresent()) {
             tabChoiceBar.choose(tabIndex.getAsInt());
         } else if (isPeriodReport && STEP_KEYS.contains(keyCode)) {
-            periodChoiceBar.choose(STEP_KEYS.indexOf(keyCode));
+            periodBar.chooseStep(STEP_KEYS.indexOf(keyCode));
         } else if (isPeriodReport && keyCode == KeyCode.H) {
-            onTodayAction();
+            periodBar.showToday();
         }
-    }
-
-    @FXML
-    private void onPreviousRangeAction() {
-        showRange(currentRange().previous());
-    }
-
-    @FXML
-    private void onNextRangeAction() {
-        showRange(currentRange().next(workspace.today()));
-    }
-
-    @FXML
-    private void onTodayAction() {
-        showRange(currentRange().movedToToday(workspace.today()));
-    }
-
-    private void choosePeriod(int choiceIndex) {
-        if (choiceIndex == RANGE_CHOICE) {
-            selectChoiceOf(currentRange());
-            Optional<RangeDialogController> rangeDialog = workspace.openDialog(RangeDialogController.VIEW);
-            rangeDialog.ifPresent(dialog -> dialog.open(currentRange(), this::showRange));
-        } else {
-            showRange(ReportRange.current(STEPS.get(choiceIndex), workspace.today()));
-        }
-    }
-
-    private void showRange(ReportRange range) {
-        shownRange = Optional.of(range);
-        showReport();
-    }
-
-    private ReportRange currentRange() {
-        return shownRange.orElseGet(() -> ReportRange.current(RangeStep.DAY, workspace.today()));
-    }
-
-    private void selectChoiceOf(ReportRange range) {
-        periodChoiceBar.select(STEPS.indexOf(range.step()));
-    }
-
-    private void refreshRangeNavigation() {
-        ReportRange range = currentRange();
-        LocalDate today = workspace.today();
-        selectChoiceOf(range);
-        String rangeDetail = RangeTexts.detail(range, today);
-        rangeNameLabel.setText(RangeTexts.name(range, today));
-        rangeDetailLabel.setText(rangeDetail);
-        Nodes.setShown(rangeDetailLabel, !rangeDetail.isEmpty());
-        nextRangeButton.setDisable(!range.canMoveForward(today));
-        Nodes.setShown(todayButton, !range.contains(today));
     }
 
     private void showReport() {
         int tab = tabChoiceBar.selectedIndex();
         boolean isPeriodReport = tab <= SALES_TAB;
         int selectedSaleRow = salesListView.map(listView -> listView.getSelectionModel().getSelectedIndex()).orElse(0);
-        Nodes.setShown(periodHBox, isPeriodReport);
-        refreshRangeNavigation();
+        Nodes.setShown(periodBar, isPeriodReport);
+        periodBar.refresh();
         Nodes.setShown(currentStateLabel, !isPeriodReport);
         salesListView = Optional.empty();
         try {
             List<Node> content;
             if (isPeriodReport) {
-                SalesReport report = managers.reports().buildSalesReport(currentRange());
+                SalesReport report = managers.reports().buildSalesReport(periodBar.range());
                 content = buildSalesContent(tab, report, selectedSaleRow);
             } else if (tab == LOW_STOCK_TAB) {
                 content = buildLowStock(managers.products().listProducts());
