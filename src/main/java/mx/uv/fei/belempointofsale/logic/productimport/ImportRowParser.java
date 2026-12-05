@@ -60,7 +60,7 @@ final class ImportRowParser {
                 parseQuantityMilli(ImportColumn.INITIAL_STOCK, saleUnit),
                 parseQuantityMilli(ImportColumn.MINIMUM_STOCK, saleUnit),
                 NOTHING);
-        return new ParsedRow(row.rowNumber(), draft, issues);
+        return new ParsedRow(row.rowNumber(), draft, text(ImportColumn.IMAGE), issues);
     }
 
     private String text(ImportColumn column) {

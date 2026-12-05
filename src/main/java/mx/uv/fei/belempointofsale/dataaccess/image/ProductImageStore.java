@@ -9,5 +9,7 @@ public interface ProductImageStore {
 
     String importImage(Path sourceFile) throws DataAccessException;
 
+    String importImage(byte[] imageContent) throws DataAccessException;
+
     Path resolve(String imageFile);
 }

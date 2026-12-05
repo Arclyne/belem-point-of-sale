@@ -1,11 +1,9 @@
 package mx.uv.fei.belempointofsale.dataaccess.spreadsheet;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.zip.ZipEntry;
 import java.util.zip.ZipException;
 import java.util.zip.ZipFile;
 
@@ -15,25 +13,19 @@ import javax.xml.stream.XMLStreamException;
 import javax.xml.stream.XMLStreamReader;
 
 import mx.uv.fei.belempointofsale.dataaccess.DataAccessException;
-import mx.uv.fei.belempointofsale.dto.SpreadsheetRow;
+import mx.uv.fei.belempointofsale.dto.SpreadsheetContent;
+import mx.uv.fei.belempointofsale.dto.SpreadsheetPicture;
 
 
 public final class XlsxSpreadsheetReader implements SpreadsheetReader {
 
-    private static final String WORKBOOK_ENTRY = "xl/workbook.xml";
-    private static final String WORKBOOK_RELATIONS_ENTRY = "xl/_rels/workbook.xml.rels";
-    private static final String SHARED_STRINGS_ENTRY = "xl/sharedStrings.xml";
-    private static final String WORKBOOK_FOLDER = "xl/";
-    private static final String ABSOLUTE_PREFIX = "/";
+    private static final String WORKBOOK_PART = "xl/workbook.xml";
+    private static final String SHARED_STRINGS_PART = "xl/sharedStrings.xml";
     private static final String SHEET_ELEMENT = "sheet";
-    private static final String RELATIONSHIP_ELEMENT = "Relationship";
     private static final String SHARED_STRING_ELEMENT = "si";
     private static final String PHONETIC_ELEMENT = "rPh";
     private static final String TEXT_ELEMENT = "t";
     private static final String ID_ATTRIBUTE = "id";
-    private static final String RELATIONSHIP_ID_ATTRIBUTE = "Id";
-    private static final String TARGET_ATTRIBUTE = "Target";
-    private static final String MISSING_PART_MESSAGE = "The spreadsheet has no part ";
     private static final String NO_SHEET_MESSAGE = "The workbook has no sheets";
     private static final String READ_FAILED_MESSAGE = "Could not read the spreadsheet ";
 
@@ -46,38 +38,51 @@ public final class XlsxSpreadsheetReader implements SpreadsheetReader {
     }
 
     @Override
-    public List<SpreadsheetRow> readFirstSheet(Path spreadsheetFile) throws DataAccessException {
-        List<SpreadsheetRow> rows;
-        try (ZipFile workbook = new ZipFile(spreadsheetFile.toFile())) {
-            String sheetEntry = findFirstSheetEntry(workbook);
-            List<String> sharedStrings = readSharedStrings(workbook);
-            try (InputStream sheetStream = openEntry(workbook, sheetEntry)) {
-                XMLStreamReader sheetReader = xmlInputFactory.createXMLStreamReader(sheetStream);
-                rows = new XlsxSheetParser(sheetReader, sharedStrings).parseRows();
-                sheetReader.close();
-            }
+    public SpreadsheetContent readFirstSheet(Path spreadsheetFile) throws DataAccessException {
+        SpreadsheetContent content;
+        try (XlsxPackage xlsxPackage = open(spreadsheetFile)) {
+            String sheetPart = findFirstSheetPart(xlsxPackage);
+            List<String> sharedStrings = readSharedStrings(xlsxPackage);
+            XlsxSheetContent sheet = xlsxPackage.parsePart(
+                    sheetPart, reader -> new XlsxSheetParser(reader, sharedStrings).parseSheet());
+            content = new SpreadsheetContent(
+                    sheet.rows(), new XlsxPictureFinder(xlsxPackage).findPictures(sheetPart, sheet.pictureCells()));
         } catch (IOException | XMLStreamException | IllegalArgumentException e) {
             throw new DataAccessException(READ_FAILED_MESSAGE + spreadsheetFile, e);
         }
-        return rows;
+        return content;
     }
 
-    private String findFirstSheetEntry(ZipFile workbook) throws IOException, XMLStreamException {
-        String relationshipId = findFirstSheetRelationshipId(workbook);
-        String target = findRelationshipTarget(workbook, relationshipId);
-        return target.startsWith(ABSOLUTE_PREFIX) ? target.substring(ABSOLUTE_PREFIX.length()) : WORKBOOK_FOLDER + target;
+    @Override
+    public byte[] readPicture(Path spreadsheetFile, SpreadsheetPicture picture) throws DataAccessException {
+        byte[] pictureContent;
+        try (XlsxPackage xlsxPackage = open(spreadsheetFile)) {
+            pictureContent = xlsxPackage.readPart(picture.partName());
+        } catch (IOException e) {
+            throw new DataAccessException(READ_FAILED_MESSAGE + spreadsheetFile, e);
+        }
+        return pictureContent;
     }
 
-    private String findFirstSheetRelationshipId(ZipFile workbook) throws IOException, XMLStreamException {
+    private XlsxPackage open(Path spreadsheetFile) throws IOException {
+        return new XlsxPackage(new ZipFile(spreadsheetFile.toFile()), xmlInputFactory);
+    }
+
+    private static String findFirstSheetPart(XlsxPackage xlsxPackage) throws IOException, XMLStreamException {
+        String relationshipId = xlsxPackage.parsePart(WORKBOOK_PART, XlsxSpreadsheetReader::findFirstSheetRelationshipId);
+        return xlsxPackage.relationshipsOf(WORKBOOK_PART).stream()
+                .filter(relationship -> relationship.id().equals(relationshipId))
+                .map(XlsxRelationship::partName)
+                .findFirst()
+                .orElseThrow(() -> new ZipException(NO_SHEET_MESSAGE));
+    }
+
+    private static String findFirstSheetRelationshipId(XMLStreamReader reader) throws XMLStreamException, ZipException {
         String relationshipId = null;
-        try (InputStream workbookStream = openEntry(workbook, WORKBOOK_ENTRY)) {
-            XMLStreamReader reader = xmlInputFactory.createXMLStreamReader(workbookStream);
-            while (relationshipId == null && reader.hasNext()) {
-                if (reader.next() == XMLStreamConstants.START_ELEMENT && isElement(reader, SHEET_ELEMENT)) {
-                    relationshipId = namespacedAttribute(reader, ID_ATTRIBUTE);
-                }
+        while (relationshipId == null && reader.hasNext()) {
+            if (reader.next() == XMLStreamConstants.START_ELEMENT && isElement(reader, SHEET_ELEMENT)) {
+                relationshipId = XlsxPackage.relationshipAttribute(reader, ID_ATTRIBUTE);
             }
-            reader.close();
         }
         if (relationshipId == null) {
             throw new ZipException(NO_SHEET_MESSAGE);
@@ -85,37 +90,16 @@ public final class XlsxSpreadsheetReader implements SpreadsheetReader {
         return relationshipId;
     }
 
-    private String findRelationshipTarget(ZipFile workbook, String relationshipId)
-            throws IOException, XMLStreamException {
-        String target = null;
-        try (InputStream relationsStream = openEntry(workbook, WORKBOOK_RELATIONS_ENTRY)) {
-            XMLStreamReader reader = xmlInputFactory.createXMLStreamReader(relationsStream);
-            while (target == null && reader.hasNext()) {
-                if (reader.next() == XMLStreamConstants.START_ELEMENT && isRelationship(reader, relationshipId)) {
-                    target = reader.getAttributeValue(null, TARGET_ATTRIBUTE);
-                }
-            }
-            reader.close();
-        }
-        if (target == null) {
-            throw new ZipException(NO_SHEET_MESSAGE);
-        }
-        return target;
-    }
-
-    private List<String> readSharedStrings(ZipFile workbook) throws IOException, XMLStreamException {
-        List<String> sharedStrings = new ArrayList<>();
-        if (workbook.getEntry(SHARED_STRINGS_ENTRY) != null) {
-            try (InputStream stringsStream = openEntry(workbook, SHARED_STRINGS_ENTRY)) {
-                XMLStreamReader reader = xmlInputFactory.createXMLStreamReader(stringsStream);
-                collectSharedStrings(reader, sharedStrings);
-                reader.close();
-            }
+    private static List<String> readSharedStrings(XlsxPackage xlsxPackage) throws IOException, XMLStreamException {
+        List<String> sharedStrings = List.of();
+        if (xlsxPackage.hasPart(SHARED_STRINGS_PART)) {
+            sharedStrings = xlsxPackage.parsePart(SHARED_STRINGS_PART, XlsxSpreadsheetReader::collectSharedStrings);
         }
         return sharedStrings;
     }
 
-    private void collectSharedStrings(XMLStreamReader reader, List<String> sharedStrings) throws XMLStreamException {
+    private static List<String> collectSharedStrings(XMLStreamReader reader) throws XMLStreamException {
+        List<String> sharedStrings = new ArrayList<>();
         StringBuilder text = new StringBuilder();
         boolean isInPhonetic = false;
         while (reader.hasNext()) {
@@ -131,33 +115,10 @@ public final class XlsxSpreadsheetReader implements SpreadsheetReader {
                 text.setLength(0);
             }
         }
-    }
-
-    private InputStream openEntry(ZipFile workbook, String entryName) throws IOException {
-        ZipEntry entry = workbook.getEntry(entryName);
-        if (entry == null) {
-            throw new ZipException(MISSING_PART_MESSAGE + entryName);
-        }
-        return workbook.getInputStream(entry);
-    }
-
-    private boolean isRelationship(XMLStreamReader reader, String relationshipId) {
-        return isElement(reader, RELATIONSHIP_ELEMENT)
-                && relationshipId.equals(reader.getAttributeValue(null, RELATIONSHIP_ID_ATTRIBUTE));
+        return sharedStrings;
     }
 
     private static boolean isElement(XMLStreamReader reader, String localName) {
         return reader.getLocalName().equals(localName);
-    }
-
-    private static String namespacedAttribute(XMLStreamReader reader, String localName) {
-        String value = null;
-        for (int index = 0; index < reader.getAttributeCount(); index++) {
-            String namespace = reader.getAttributeNamespace(index);
-            if (reader.getAttributeLocalName(index).equals(localName) && namespace != null && !namespace.isEmpty()) {
-                value = reader.getAttributeValue(index);
-            }
-        }
-        return value;
     }
 }

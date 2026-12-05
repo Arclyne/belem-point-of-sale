@@ -23,6 +23,7 @@ import mx.uv.fei.belempointofsale.logic.productimport.ImportIssue;
 import mx.uv.fei.belempointofsale.logic.productimport.ImportReport;
 import mx.uv.fei.belempointofsale.logic.productimport.ImportedProduct;
 import mx.uv.fei.belempointofsale.logic.productimport.InvalidImportFileException;
+import mx.uv.fei.belempointofsale.logic.productimport.ProductImportFile;
 import mx.uv.fei.belempointofsale.logic.productimport.RejectedRow;
 import mx.uv.fei.belempointofsale.presentation.Managers;
 import mx.uv.fei.belempointofsale.presentation.OverlayDialog;
@@ -43,6 +44,9 @@ public final class ProductImportDialogController implements OverlayDialog {
     private static final String STEP_ONE = "1. Guarda la plantilla (F7) y ábrela en Excel.";
     private static final String STEP_TWO = "2. Llena una fila por producto. Nombre y precio de venta son obligatorios.";
     private static final String STEP_THREE = "3. Guarda el archivo y elígelo aquí (Enter). Al final ves qué se subió y qué no.";
+    private static final String STEP_IMAGES =
+            "La foto es opcional: pégala en la columna Imagen o escribe ahí el nombre de su archivo (coca600.jpg). "
+                    + "Si escribes nombres, se te pide la carpeta donde están las fotos.";
     private static final String STEP_NOTE =
             "No se suben los productos que ya existen en la app (mismo nombre o código) ni los que tengan datos mal.";
     private static final String TEMPLATE_SAVED_TITLE = "Plantilla guardada: %s";
@@ -52,7 +56,15 @@ public final class ProductImportDialogController implements OverlayDialog {
     private static final String NONE_IMPORTED_TITLE = "No se subió ningún producto";
     private static final String REJECTED_TEXT =
             "Corrige esos renglones en el Excel y vuelve a importarlo. Los que ya se subieron saldrán como «ya existe» y no se duplican.";
+    private static final String IMAGE_ISSUES_TEXT = "Todos se subieron. Revisa abajo los que tienen un aviso de su foto.";
+    private static final String NO_FOLDER_TITLE = "No se importó nada";
+    private static final String NO_FOLDER_TEXT =
+            "El archivo trae nombres de fotos. Vuelve a elegirlo y elige también la carpeta donde están las fotos.";
     private static final String REJECTED_HEADER = "No se subieron · %d";
+    private static final String IMAGE_ISSUES_HEADER = "Se subieron, pero revisa su foto · %d";
+    private static final String UNPLACED_PICTURE = "1 foto del Excel no está en el renglón de ningún producto y no se usó.";
+    private static final String UNPLACED_PICTURES =
+            "%d fotos del Excel no están en el renglón de ningún producto y no se usaron.";
     private static final String IMPORTED_HEADER = "Se subieron · %d";
     private static final String ROW_TITLE = "Renglón %d · %s";
     private static final String NO_NAME = "(sin nombre)";
@@ -62,6 +74,8 @@ public final class ProductImportDialogController implements OverlayDialog {
     private static final String PRODUCT_WORD = "producto";
     private static final String IMPORT_LIST_STYLE = "import-list";
     private static final String REJECTED_ROW_STYLE = "import-rejected";
+    private static final String WARNED_ROW_STYLE = "import-warned";
+    private static final int ONE_PICTURE = 1;
     private static final String TEMPLATE_FAILED_MESSAGE = "Could not save the product template";
     private static final String IMPORT_FAILED_MESSAGE = "Could not import the products";
 
@@ -132,6 +146,7 @@ public final class ProductImportDialogController implements OverlayDialog {
                 Nodes.wrapping(STEP_ONE, T17, BOLD),
                 Nodes.wrapping(STEP_TWO, T17, BOLD),
                 Nodes.wrapping(STEP_THREE, T17, BOLD),
+                Nodes.wrapping(STEP_IMAGES, T15, MEDIUM, INK2),
                 Nodes.wrapping(STEP_NOTE, T15, MEDIUM, INK2));
         showFooter();
     }
@@ -147,11 +162,9 @@ public final class ProductImportDialogController implements OverlayDialog {
         Optional<Path> destination = workspace.chooseTemplateDestination();
         if (destination.isPresent()) {
             try {
-                managers.productImport().writeTemplate(destination.get());
-                BannerView savedBanner = new BannerView();
-                savedBanner.show(BannerKind.OK,
+                managers.importTemplate().writeTemplate(destination.get());
+                showStartWith(BannerKind.OK,
                         String.format(TEMPLATE_SAVED_TITLE, destination.get().getFileName()), TEMPLATE_SAVED_TEXT);
-                showStart(savedBanner);
             } catch (OperationFailedException e) {
                 workspace.reportFailure(TEMPLATE_FAILED_MESSAGE, e);
             }
@@ -162,17 +175,38 @@ public final class ProductImportDialogController implements OverlayDialog {
         Optional<Path> spreadsheetFile = workspace.chooseSpreadsheetFile();
         if (spreadsheetFile.isPresent()) {
             try {
-                ImportReport report = managers.productImport().importProducts(spreadsheetFile.get());
-                showReport(report);
-                importedListener.accept(report.importedProducts().size());
+                importFile(spreadsheetFile.get());
             } catch (InvalidImportFileException e) {
-                BannerView problemBanner = new BannerView();
-                problemBanner.show(BannerKind.DANGER, ImportTexts.fileProblemTitle(e), ImportTexts.fileProblemText(e));
-                showStart(problemBanner);
+                showStartWith(BannerKind.DANGER, ImportTexts.fileProblemTitle(e), ImportTexts.fileProblemText(e));
             } catch (OperationFailedException e) {
                 workspace.reportFailure(IMPORT_FAILED_MESSAGE, e);
             }
         }
+    }
+
+    private void importFile(Path spreadsheetFile) throws InvalidImportFileException, OperationFailedException {
+        ProductImportFile importFile = managers.productImport().readFile(spreadsheetFile);
+        if (importFile.namesImageFiles()) {
+            Optional<Path> imagesFolder = workspace.chooseImagesFolder(spreadsheetFile.toAbsolutePath().getParent());
+            if (imagesFolder.isPresent()) {
+                finishImport(managers.productImport().importProducts(importFile, imagesFolder.get()));
+            } else {
+                showStartWith(BannerKind.WARNING, NO_FOLDER_TITLE, NO_FOLDER_TEXT);
+            }
+        } else {
+            finishImport(managers.productImport().importProducts(importFile));
+        }
+    }
+
+    private void finishImport(ImportReport report) {
+        showReport(report);
+        importedListener.accept(report.importedProducts().size());
+    }
+
+    private void showStartWith(BannerKind kind, String title, String text) {
+        BannerView banner = new BannerView();
+        banner.show(kind, title, text);
+        showStart(banner);
     }
 
     private void showReport(ImportReport report) {
@@ -180,18 +214,27 @@ public final class ProductImportDialogController implements OverlayDialog {
         dialogFrame.setTitle(REPORT_TITLE);
         List<Node> nodes = new ArrayList<>();
         nodes.add(summaryBanner(report));
-        if (!report.rejectedRows().isEmpty()) {
-            nodes.add(Nodes.label(String.format(REJECTED_HEADER, report.rejectedRows().size()), T17, BOLD));
-            nodes.add(Nodes.column(IMPORT_LIST_STYLE, report.rejectedRows().stream()
-                    .map(this::rejectedRowNode).toArray(Node[]::new)));
+        if (report.unplacedPictureCount() > 0) {
+            nodes.add(Nodes.wrapping(unplacedPicturesText(report.unplacedPictureCount()), T15, MEDIUM, INK2));
         }
-        if (!report.importedProducts().isEmpty()) {
-            nodes.add(Nodes.label(String.format(IMPORTED_HEADER, report.importedProducts().size()), T17, BOLD));
-            nodes.add(Nodes.column(IMPORT_LIST_STYLE, report.importedProducts().stream()
-                    .map(this::importedProductNode).toArray(Node[]::new)));
-        }
+        addSection(nodes, REJECTED_HEADER, report.rejectedRows().stream().map(this::rejectedRowNode).toList());
+        addSection(nodes, IMAGE_ISSUES_HEADER,
+                report.productsWithImageIssues().stream().map(this::warnedProductNode).toList());
+        addSection(nodes, IMPORTED_HEADER,
+                report.productsWithoutIssues().stream().map(this::importedProductNode).toList());
         dialogFrame.getContent().setAll(nodes);
         showFooter();
+    }
+
+    private static void addSection(List<Node> nodes, String header, List<Node> rowNodes) {
+        if (!rowNodes.isEmpty()) {
+            nodes.add(Nodes.label(String.format(header, rowNodes.size()), T17, BOLD));
+            nodes.add(Nodes.column(IMPORT_LIST_STYLE, rowNodes.toArray(Node[]::new)));
+        }
+    }
+
+    private static String unplacedPicturesText(int pictureCount) {
+        return pictureCount == ONE_PICTURE ? UNPLACED_PICTURE : String.format(UNPLACED_PICTURES, pictureCount);
     }
 
     private BannerView summaryBanner(ImportReport report) {
@@ -199,8 +242,10 @@ public final class ProductImportDialogController implements OverlayDialog {
         int rejectedCount = report.rejectedRows().size();
         String importedText = Formats.count(importedCount, PRODUCT_WORD, PRODUCT_PLURAL);
         BannerView banner = new BannerView();
-        if (rejectedCount == 0) {
+        if (rejectedCount == 0 && report.productsWithImageIssues().isEmpty()) {
             banner.show(BannerKind.OK, String.format(ALL_IMPORTED_TITLE, importedText), NOTHING);
+        } else if (rejectedCount == 0) {
+            banner.show(BannerKind.WARNING, String.format(ALL_IMPORTED_TITLE, importedText), IMAGE_ISSUES_TEXT);
         } else if (importedCount == 0) {
             banner.show(BannerKind.DANGER, NONE_IMPORTED_TITLE, REJECTED_TEXT);
         } else {
@@ -211,9 +256,17 @@ public final class ProductImportDialogController implements OverlayDialog {
     }
 
     private Node rejectedRowNode(RejectedRow rejectedRow) {
-        VBox rowBox = Nodes.column(REJECTED_ROW_STYLE,
-                Nodes.wrapping(rowTitle(rejectedRow.rowNumber(), rejectedRow.name()), T16, BOLD));
-        for (ImportIssue issue : rejectedRow.issues()) {
+        return issuesNode(REJECTED_ROW_STYLE, rowTitle(rejectedRow.rowNumber(), rejectedRow.name()), rejectedRow.issues());
+    }
+
+    private Node warnedProductNode(ImportedProduct importedProduct) {
+        return issuesNode(WARNED_ROW_STYLE,
+                rowTitle(importedProduct.rowNumber(), importedProduct.name()), importedProduct.imageIssues());
+    }
+
+    private static Node issuesNode(String styleClass, String title, List<ImportIssue> issues) {
+        VBox rowBox = Nodes.column(styleClass, Nodes.wrapping(title, T16, BOLD));
+        for (ImportIssue issue : issues) {
             rowBox.getChildren().add(Nodes.wrapping(BULLET + ImportTexts.issueMessage(issue), T15, MEDIUM));
         }
         return rowBox;

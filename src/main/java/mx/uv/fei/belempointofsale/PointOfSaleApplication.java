@@ -23,7 +23,9 @@ import mx.uv.fei.belempointofsale.dataaccess.backup.BackupLocations;
 import mx.uv.fei.belempointofsale.dataaccess.backup.SqliteBackupStore;
 import mx.uv.fei.belempointofsale.dataaccess.cash.SqliteCashDAO;
 import mx.uv.fei.belempointofsale.dataaccess.customer.SqliteCustomerDAO;
+import mx.uv.fei.belempointofsale.dataaccess.image.FileImageFolderReader;
 import mx.uv.fei.belempointofsale.dataaccess.image.FileProductImageStore;
+import mx.uv.fei.belempointofsale.dataaccess.image.ProductImageStore;
 import mx.uv.fei.belempointofsale.dataaccess.product.ProductDAO;
 import mx.uv.fei.belempointofsale.dataaccess.product.SqliteProductDAO;
 import mx.uv.fei.belempointofsale.dataaccess.product.SqlitePurchaseDAO;
@@ -36,6 +38,7 @@ import mx.uv.fei.belempointofsale.dataaccess.sale.SqliteSaleDAO;
 import mx.uv.fei.belempointofsale.dataaccess.schema.SchemaInitializer;
 import mx.uv.fei.belempointofsale.dataaccess.setting.SettingDAO;
 import mx.uv.fei.belempointofsale.dataaccess.setting.SqliteSettingDAO;
+import mx.uv.fei.belempointofsale.dataaccess.spreadsheet.SpreadsheetReader;
 import mx.uv.fei.belempointofsale.dataaccess.spreadsheet.XlsxSpreadsheetReader;
 import mx.uv.fei.belempointofsale.dataaccess.spreadsheet.XlsxSpreadsheetWriter;
 import mx.uv.fei.belempointofsale.logic.OperationFailedException;
@@ -44,6 +47,8 @@ import mx.uv.fei.belempointofsale.logic.cash.CashManager;
 import mx.uv.fei.belempointofsale.logic.customer.CustomerManager;
 import mx.uv.fei.belempointofsale.logic.product.ProductManager;
 import mx.uv.fei.belempointofsale.logic.product.PurchaseManager;
+import mx.uv.fei.belempointofsale.logic.productimport.ImportImageLoader;
+import mx.uv.fei.belempointofsale.logic.productimport.ImportTemplateWriter;
 import mx.uv.fei.belempointofsale.logic.productimport.ProductImportManager;
 import mx.uv.fei.belempointofsale.logic.report.ReportManager;
 import mx.uv.fei.belempointofsale.logic.sale.HouseUseManager;
@@ -138,13 +143,16 @@ public final class PointOfSaleApplication extends Application {
         BackupManager backups =
                 new BackupManager(new SqliteBackupStore(connectionProvider, backupLocations), settingDAO, clock);
         backupManager = Optional.of(backups);
+        ProductImageStore imageStore = new FileProductImageStore(paths.imagesDirectory());
+        SpreadsheetReader spreadsheetReader = new XlsxSpreadsheetReader();
         Managers managers = new Managers(
                 new DisplaySettingsManager(settingDAO),
-                new ProductManager(
+                new ProductManager(productDAO, imageStore, clock),
+                new ProductImportManager(
+                        spreadsheetReader,
                         productDAO,
-                        new FileProductImageStore(paths.imagesDirectory()),
-                        clock),
-                new ProductImportManager(new XlsxSpreadsheetReader(), new XlsxSpreadsheetWriter(), productDAO),
+                        new ImportImageLoader(spreadsheetReader, imageStore, new FileImageFolderReader())),
+                new ImportTemplateWriter(new XlsxSpreadsheetWriter()),
                 new PurchaseManager(
                         new SqlitePurchaseDAO(connectionProvider), new SqliteSupplierDAO(connectionProvider), clock),
                 new CustomerManager(new SqliteCustomerDAO(connectionProvider), clock),

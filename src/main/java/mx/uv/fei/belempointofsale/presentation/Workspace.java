@@ -27,6 +27,7 @@ public final class Workspace {
     private static final String IMAGE_FILTER_NAME = "Fotos";
     private static final String[] IMAGE_FILE_PATTERNS = {"*.jpg", "*.jpeg", "*.png", "*.JPG", "*.JPEG", "*.PNG"};
     private static final String SPREADSHEET_CHOOSER_TITLE = "Elegir el Excel con los productos";
+    private static final String IMAGES_FOLDER_CHOOSER_TITLE = "Elegir la carpeta donde están las fotos";
     private static final String TEMPLATE_CHOOSER_TITLE = "Guardar la plantilla de productos";
     private static final String SPREADSHEET_FILTER_NAME = "Excel (.xlsx)";
     private static final String[] SPREADSHEET_FILE_PATTERNS = {"*.xlsx", "*.XLSX"};
@@ -110,6 +111,15 @@ public final class Workspace {
     public Optional<Path> chooseSpreadsheetFile() {
         FileChooser fileChooser = spreadsheetChooser(SPREADSHEET_CHOOSER_TITLE);
         return Optional.ofNullable(fileChooser.showOpenDialog(shell.window())).map(File::toPath);
+    }
+
+    public Optional<Path> chooseImagesFolder(Path startingFolder) {
+        DirectoryChooser directoryChooser = new DirectoryChooser();
+        directoryChooser.setTitle(IMAGES_FOLDER_CHOOSER_TITLE);
+        if (Files.isDirectory(startingFolder)) {
+            directoryChooser.setInitialDirectory(startingFolder.toFile());
+        }
+        return Optional.ofNullable(directoryChooser.showDialog(shell.window())).map(File::toPath);
     }
 
     public Optional<Path> chooseTemplateDestination() {

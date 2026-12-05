@@ -1900,6 +1900,13 @@
     -fx-background-radius: 10;
 }
 
+.import-warned {
+    -fx-spacing: 3;
+    -fx-padding: 10 14;
+    -fx-background-color: -color-warning-soft;
+    -fx-background-radius: 10;
+}
+
 
 .shortcut-rows {
     -fx-spacing: 6;
