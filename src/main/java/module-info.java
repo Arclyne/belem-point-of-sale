@@ -5,6 +5,7 @@ module mx.uv.fei.belempointofsale {
     requires java.desktop;
     requires java.xml;
     requires org.slf4j;
+    requires com.fazecast.jSerialComm;
 
     opens mx.uv.fei.belempointofsale.presentation to javafx.fxml;
     opens mx.uv.fei.belempointofsale.presentation.icon to javafx.fxml;
